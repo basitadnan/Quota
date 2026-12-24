@@ -118,3 +118,58 @@
     $('#fx-input').value = settings.fx_pkr_per_usd;
     $('#refresh-input').value = settings.auto_refresh_minutes;
     $('#range-input').value = settings.default_range;
+    if (!panel.hidden && inTauri) {
+      invoke('get_diagnostics').then(fillDiagnostics).catch(function () {});
+    }
+  }
+
+  function fillDiagnostics(diag) {
+    const el = $('#diagnostics-body');
+    if (!el) return;
+    const lines = [
+      'Version ' + diag.version,
+      'Database: ' + diag.database_path + (diag.database_exists ? ' (found)' : ' (missing)'),
+      'Prices: ' + diag.prices_path + (diag.prices_exists ? ' (found)' : ' (missing)'),
+      'Settings: ' + diag.settings_path + (diag.settings_exists ? ' (found)' : ' (missing)'),
+      'OpenCode: ' + diag.opencode_path + (diag.opencode_exists ? ' (found)' : ' (missing)'),
+      'Stored events: ' + diag.scanned.stored,
+      'Warnings: ' + (diag.warnings.length ? diag.warnings.join(' | ') : 'none')
+    ];
+    el.textContent = lines.join('\n');
+  }
+
+  async function saveSettings() {
+    const next = {
+      fx_pkr_per_usd: Number($('#fx-input').value),
+      auto_refresh_minutes: Number($('#refresh-input').value),
+      default_range: $('#range-input').value
+    };
+    try {
+      settings = inTauri ? await invoke('save_app_settings', { value: next }) : next;
+      applySettingsToView();
+      scheduleAutoRefresh();
+      toast('Settings saved', 'ok');
+      $('#settings-panel').hidden = true;
+    } catch (error) {
+      toast(String(error && error.message ? error.message : error), 'error');
+    }
+  }
+
+  async function runAction(name, args, okMessage) {
+    if (!inTauri) {
+      toast('Available in the desktop app', 'info');
+      return;
+    }
+    try {
+      const result = await invoke(name, args || {});
+      if (okMessage) toast(okMessage, 'ok');
+      return result;
+    } catch (error) {
+      toast(String(error && error.message ? error.message : error), 'error');
+    }
+  }
+
+  function wireControls() {
+    const refreshBtn = $('#refresh-btn');
+    refreshBtn.addEventListener('click', function () {
+      refreshBtn.classList.remove('spin');
