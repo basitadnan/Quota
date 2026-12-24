@@ -4,7 +4,7 @@
 
   const TU = window.TU;
   const $ = TU.$;
-  const DEFAULTS = { fx_pkr_per_usd: 278.5, auto_refresh_minutes: 5, default_range: 'all' };
+  const DEFAULTS = { fx_pkr_per_usd: 278.5, auto_refresh_minutes: 5, default_range: 'all', theme: 'dark' };
 
   let settings = Object.assign({}, DEFAULTS);
   let inTauri = false;
@@ -95,11 +95,34 @@
       });
   }
 
+  function applyTheme(theme) {
+    const next = theme === 'light' ? 'light' : 'dark';
+    if (document.documentElement.dataset.theme !== next) {
+      document.documentElement.dataset.theme = next;
+      if (window.TOKEN_USAGE && TU.render) TU.render();
+    }
+    const btn = $('#theme-btn');
+    if (btn) btn.setAttribute('aria-label', next === 'dark' ? 'Switch to light theme' : 'Switch to dark theme');
+  }
+
   function applySettingsToView() {
+    applyTheme(settings.theme || DEFAULTS.theme);
     TU.setFx(Number(settings.fx_pkr_per_usd) || DEFAULTS.fx_pkr_per_usd);
     const range = settings.default_range;
     if (range === 'today' || range === 'month' || range === 'all') TU.selectRange(range);
     TU.render();
+  }
+
+  async function toggleTheme() {
+    const next = (document.documentElement.dataset.theme === 'light') ? 'dark' : 'light';
+    settings = Object.assign({}, settings, { theme: next });
+    applyTheme(next);
+    if (inTauri) {
+      try {
+        settings = await invoke('save_app_settings', { value: settings });
+      } catch (_) { /* keep the visual toggle even if persistence fails */ }
+    }
+    toast(next === 'dark' ? 'Dark theme' : 'Light theme', 'ok');
   }
 
   function scheduleAutoRefresh() {
@@ -117,6 +140,8 @@
     $('#fx-input').value = settings.fx_pkr_per_usd;
     $('#refresh-input').value = settings.auto_refresh_minutes;
     $('#range-input').value = settings.default_range;
+    const themeInput = $('#theme-input');
+    if (themeInput) themeInput.value = settings.theme || DEFAULTS.theme;
     if (!panel.hidden && inTauri) {
       invoke('get_diagnostics').then(fillDiagnostics).catch(function () {});
     }
@@ -138,10 +163,12 @@
   }
 
   async function saveSettings() {
+    const themeInput = $('#theme-input');
     const next = {
       fx_pkr_per_usd: Number($('#fx-input').value),
       auto_refresh_minutes: Number($('#refresh-input').value),
-      default_range: $('#range-input').value
+      default_range: $('#range-input').value,
+      theme: themeInput ? themeInput.value : (settings.theme || DEFAULTS.theme)
     };
     try {
       settings = inTauri ? await invoke('save_app_settings', { value: next }) : next;
@@ -178,6 +205,7 @@
     });
 
     $('#settings-btn').addEventListener('click', openSettings);
+    $('#theme-btn').addEventListener('click', toggleTheme);
     $('#settings-close').addEventListener('click', function () { $('#settings-panel').hidden = true; });
     $('#settings-save').addEventListener('click', saveSettings);
     $('#open-prices').addEventListener('click', function () { runAction('open_prices', {}, 'Opened prices.toml'); });
@@ -216,6 +244,7 @@
         window.__TAURI__.event.listen('tray-refresh', function () { loadData(true); });
       }
     }
+    applyTheme(settings.theme || DEFAULTS.theme);
     scheduleAutoRefresh();
     await loadData(true);
   }

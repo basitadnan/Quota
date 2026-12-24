@@ -14,6 +14,14 @@
 
   function data() { return window.TOKEN_USAGE; }
   function fx() { return Number(state.fx) || 278.5; }
+  function cssVar(name, fallback) {
+    try {
+      const v = getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+      return v || fallback;
+    } catch (_) {
+      return fallback;
+    }
+  }
 
   function ranges() {
     const D = data();
@@ -211,8 +219,8 @@
     }
     TU.setText('#peak-coverage', Number(p.coverage || 0).toFixed(1) + '%');
     const cov = Number(p.coverage || 0);
-    const covBar = TU.$('#peak-cov-bar');
-    if (covBar) covBar.style.width = Math.max(0, Math.min(100, cov)).toFixed(1) + '%';
+    const ring = TU.$('#peak-ring');
+    if (ring) ring.style.setProperty('--pct', String(Math.max(0, Math.min(100, cov)).toFixed(1)));
     let note;
     if (info.kind === 'free') note = 'All variants are configured at zero — cost is Free in USD and PKR.';
     else if (info.kind === 'known') note = 'Complete rates configured — USD and PKR convert at FX ' + fx().toFixed(1) + '.';
@@ -355,46 +363,52 @@
     TU.setText('#chart-sub', days.length + ' days · ' + approx(max) + ' tokens at peak');
     TU.setText('#chart-peak-label', 'Peak ' + approx(peak.tokens) + ' · ' + TU.dateShort(peak.date));
 
+    const cAccent = cssVar('--accent', '#7c9cff');
+    const cAccent2 = cssVar('--accent-2', '#5eead4');
+    const cInk = cssVar('--ink', '#eef2fb');
+    const cBg = cssVar('--bg-0', '#07090f');
+    const gridLine = cssVar('--grid-line', 'rgba(255,255,255,0.09)');
+
     const grid = [0.25, 0.5, 0.75].map(function (f) {
       const gy = (top + (H - top - bottom) * f).toFixed(1);
-      return '<line x1="0" y1="' + gy + '" x2="' + W + '" y2="' + gy + '" stroke="rgba(22,21,15,0.10)" stroke-width="1" vector-effect="non-scaling-stroke"/>';
+      return '<line x1="0" y1="' + gy + '" x2="' + W + '" y2="' + gy + '" stroke="' + gridLine + '" stroke-width="1" vector-effect="non-scaling-stroke"/>';
     }).join('');
 
     const ticks = [0, Math.floor((days.length - 1) / 2), days.length - 1];
     const vgrid = ticks.map(function (i) {
-      return '<line x1="' + x(i).toFixed(1) + '" y1="0" x2="' + x(i).toFixed(1) + '" y2="' + H + '" stroke="rgba(22,21,15,0.06)" stroke-width="1" vector-effect="non-scaling-stroke"/>';
+      return '<line x1="' + x(i).toFixed(1) + '" y1="0" x2="' + x(i).toFixed(1) + '" y2="' + H + '" stroke="' + gridLine + '" stroke-width="1" vector-effect="non-scaling-stroke"/>';
     }).join('');
 
     svg.innerHTML =
       '<defs>' +
         '<linearGradient id="cgTotal" x1="0" y1="0" x2="0" y2="1">' +
-          '<stop offset="0%" stop-color="#cf4523" stop-opacity="0.2"/>' +
-          '<stop offset="70%" stop-color="#cf4523" stop-opacity="0.04"/>' +
-          '<stop offset="100%" stop-color="#cf4523" stop-opacity="0"/>' +
+          '<stop offset="0%" stop-color="' + cAccent + '" stop-opacity="0.34"/>' +
+          '<stop offset="70%" stop-color="' + cAccent + '" stop-opacity="0.06"/>' +
+          '<stop offset="100%" stop-color="' + cAccent + '" stop-opacity="0"/>' +
         '</linearGradient>' +
         '<linearGradient id="cgWb" x1="0" y1="0" x2="0" y2="1">' +
-          '<stop offset="0%" stop-color="#1d6b57" stop-opacity="0.26"/>' +
-          '<stop offset="100%" stop-color="#1d6b57" stop-opacity="0.02"/>' +
+          '<stop offset="0%" stop-color="' + cAccent2 + '" stop-opacity="0.3"/>' +
+          '<stop offset="100%" stop-color="' + cAccent2 + '" stop-opacity="0.02"/>' +
         '</linearGradient>' +
         '<linearGradient id="cgLine" x1="0" y1="0" x2="1" y2="0">' +
-          '<stop offset="0%" stop-color="#1d6b57"/>' +
-          '<stop offset="55%" stop-color="#16150f"/>' +
-          '<stop offset="100%" stop-color="#cf4523"/>' +
+          '<stop offset="0%" stop-color="' + cAccent2 + '"/>' +
+          '<stop offset="55%" stop-color="' + cAccent + '"/>' +
+          '<stop offset="100%" stop-color="' + cssVar('--accent-3', '#b794ff') + '"/>' +
         '</linearGradient>' +
         '<filter id="cgGlow" x="-20%" y="-40%" width="140%" height="180%">' +
-          '<feGaussianBlur stdDeviation="5"/>' +
+          '<feGaussianBlur stdDeviation="6"/>' +
         '</filter>' +
       '</defs>' +
       grid + vgrid +
       '<path d="' + totalArea + '" fill="url(#cgTotal)"/>' +
       '<path d="' + wbArea + '" fill="url(#cgWb)"/>' +
-      '<path d="' + smoothPath(total) + '" fill="none" stroke="url(#cgLine)" stroke-width="6" opacity="0.14" filter="url(#cgGlow)" vector-effect="non-scaling-stroke" stroke-linecap="round"/>' +
-      '<path d="' + smoothPath(wb) + '" fill="none" stroke="rgba(29,107,87,0.45)" stroke-width="1.1" vector-effect="non-scaling-stroke" stroke-linecap="round"/>' +
-      '<path d="' + smoothPath(total) + '" fill="none" stroke="url(#cgLine)" stroke-width="2.2" vector-effect="non-scaling-stroke" stroke-linecap="round"/>' +
-      '<circle cx="' + x(peakIdx).toFixed(1) + '" cy="' + y(peak.tokens).toFixed(1) + '" r="10" fill="rgba(207,69,35,0.14)"/>' +
-      '<circle cx="' + x(peakIdx).toFixed(1) + '" cy="' + y(peak.tokens).toFixed(1) + '" r="3.5" fill="#cf4523" stroke="#f5f1e7" stroke-width="1.5"/>' +
-      '<line id="chart-cross" x1="0" y1="0" x2="0" y2="' + H + '" stroke="rgba(22,21,15,0.4)" stroke-width="1" stroke-dasharray="3 3" vector-effect="non-scaling-stroke" visibility="hidden"/>' +
-      '<circle id="chart-dot" cx="0" cy="0" r="4.5" fill="#16150f" stroke="#f5f1e7" stroke-width="1.5" visibility="hidden"/>' +
+      '<path d="' + smoothPath(total) + '" fill="none" stroke="url(#cgLine)" stroke-width="7" opacity="0.26" filter="url(#cgGlow)" vector-effect="non-scaling-stroke" stroke-linecap="round"/>' +
+      '<path d="' + smoothPath(wb) + '" fill="none" stroke="' + cAccent2 + '" stroke-opacity="0.5" stroke-width="1.1" vector-effect="non-scaling-stroke" stroke-linecap="round"/>' +
+      '<path d="' + smoothPath(total) + '" fill="none" stroke="url(#cgLine)" stroke-width="2.3" vector-effect="non-scaling-stroke" stroke-linecap="round"/>' +
+      '<circle cx="' + x(peakIdx).toFixed(1) + '" cy="' + y(peak.tokens).toFixed(1) + '" r="10" fill="' + cAccent + '" fill-opacity="0.2"/>' +
+      '<circle cx="' + x(peakIdx).toFixed(1) + '" cy="' + y(peak.tokens).toFixed(1) + '" r="3.5" fill="' + cAccent + '" stroke="' + cBg + '" stroke-width="1.5"/>' +
+      '<line id="chart-cross" x1="0" y1="0" x2="0" y2="' + H + '" stroke="' + cInk + '" stroke-opacity="0.4" stroke-width="1" stroke-dasharray="3 3" vector-effect="non-scaling-stroke" visibility="hidden"/>' +
+      '<circle id="chart-dot" cx="0" cy="0" r="4.5" fill="' + cInk + '" stroke="' + cBg + '" stroke-width="1.5" visibility="hidden"/>' +
       '<rect id="chart-hit" x="0" y="0" width="' + W + '" height="' + H + '" fill="transparent"/>';
 
     TU.$('#chart-axis').innerHTML = ticks.map(function (i) {
@@ -433,6 +447,53 @@
     });
   }
 
+
+  function renderHeatmap() {
+    const D = data();
+    const host = TU.$('#heatmap');
+    const tip = TU.$('#heatmap-tip');
+    if (!host) return;
+    const daily = (D && D.daily ? D.daily.slice() : []).filter(function (d) { return d.tokens > 0; });
+    if (!daily.length) {
+      host.innerHTML = '';
+      TU.setText('#heatmap-range', 'No activity yet');
+      return;
+    }
+    const byDate = new Map();
+    daily.forEach(function (d) { byDate.set(d.date, d); });
+    const dates = daily.map(function (d) { return d.date; }).sort();
+    const first = Date.parse(dates[0] + 'T00:00:00Z');
+    const last = Date.parse(dates[dates.length - 1] + 'T00:00:00Z');
+    const max = Math.max.apply(null, daily.map(function (d) { return d.tokens; }).concat([1]));
+    const days = Math.round((last - first) / 86400000) + 1;
+    let html = '';
+    for (let t = first; t <= last; t += 86400000) {
+      const iso = new Date(t).toISOString().slice(0, 10);
+      const d = byDate.get(iso);
+      const ratio = d ? d.tokens / max : 0;
+      const level = !d ? 0 : ratio > 0.75 ? 4 : ratio > 0.5 ? 3 : ratio > 0.25 ? 2 : 1;
+      const label = d ? TU.dateMedium(iso) + ' · ' + TU.num(d.tokens) + ' tokens' : TU.dateMedium(iso) + ' · no usage';
+      html += '<i data-l="' + level + '" data-date="' + iso + '" data-tokens="' + (d ? d.tokens : 0) + '" data-req="' + (d ? d.requests : 0) + '" title="' + esc(label) + '"></i>';
+    }
+    host.innerHTML = html;
+    TU.setText('#heatmap-range', days + ' days · ' + daily.length + ' active');
+
+    if (tip) {
+      host.querySelectorAll('i').forEach(function (cell) {
+        cell.addEventListener('mouseenter', function () {
+          const tokens = Number(cell.dataset.tokens || 0);
+          const req = Number(cell.dataset.req || 0);
+          const date = TU.dateMedium(cell.dataset.date);
+          tip.hidden = false;
+          tip.textContent = tokens > 0
+            ? date + ' · ' + TU.num(tokens) + ' tokens · ' + TU.num(req) + ' req'
+            : date + ' · no usage';
+        });
+        cell.addEventListener('mouseleave', function () { tip.hidden = true; });
+      });
+    }
+  }
+
   function renderRange() {
     renderTotal(state.range);
     renderApps(state.range);
@@ -452,6 +513,7 @@
     renderMeta();
     renderRange();
     renderPeak();
+    renderHeatmap();
     renderTopModel();
     renderModels();
   }

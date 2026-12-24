@@ -18,7 +18,7 @@ function makeEl(id) {
     hidden: false,
     value: '',
     dataset: {},
-    style: {},
+    style: { setProperty(k, v) { this[k] = v; }, removeProperty(k) { delete this[k]; } },
     children: [],
     classList: { add() {}, remove() {}, contains() { return false; } },
     setAttribute() {},
@@ -115,6 +115,8 @@ assert.ok(getEl('#model-list').innerHTML.includes('DeepSeek V4.1 Flash'));
 assert.ok(getEl('#chart-svg').innerHTML.includes('<path'), 'chart must render an area path');
 assert.ok(getEl('#chart-svg').innerHTML.includes('url(#cgLine)'), 'chart must render the gradient line');
 assert.ok(getEl('#chart-axis').innerHTML.includes('2026'), 'chart axis must show dates');
+assert.ok(getEl('#heatmap').innerHTML.includes('data-l="'), 'heatmap must render activity cells');
+assert.equal(getEl('#peak-ring').style['--pct'], '14.1', 'coverage ring must receive the percentage');
 
 // 5. Explorer search and sort.
 sandbox.TU.explorerState.query = 'deepseek';
