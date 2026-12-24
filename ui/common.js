@@ -1,4 +1,4 @@
-/* Shared real-data helpers for the three token-usage mockups. */
+/* Shared real-data helpers for the token-usage dashboard. */
 (function () {
   const intFmt = new Intl.NumberFormat('en-US');
   const MONTHS_SHORT = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
@@ -143,9 +143,12 @@
   }
 
   function dailySeries() {
+    const D = window.TOKEN_USAGE;
+    if (!D || !D.daily || !D.daily.length) return [];
     const map = new Map(D.daily.map(function (d) { return [d.date, d]; }));
-    const start = Date.UTC(2026, 6, 7);
-    const end = Date.UTC(2026, 11, 24);
+    const dates = D.daily.map(function (d) { return d.date; }).sort();
+    const start = Date.parse(dates[0] + 'T00:00:00Z');
+    const end = Date.parse(dates[dates.length - 1] + 'T00:00:00Z');
     const out = [];
     for (let t = start; t <= end; t += 86400000) {
       const iso = new Date(t).toISOString().slice(0, 10);
@@ -173,7 +176,7 @@
   }
 
   window.TU = {
-    data: D,
+    get data() { return window.TOKEN_USAGE; },
     num: num,
     compact: compact,
     pct: pct,
