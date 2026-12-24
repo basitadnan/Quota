@@ -1,3 +1,4 @@
+mod export;
 mod settings;
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
