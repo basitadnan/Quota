@@ -161,3 +161,99 @@ fn open_with_default_app(_path: &Path) -> Result<(), String> {
     Err("Opening files is Windows only".into())
 }
 
+#[tauri::command]
+pub async fn load_snapshot(
+    state: State<'_, AppState>,
+    rescan: Option<bool>,
+) -> Result<Value, String> {
+    let paths = state.paths.clone();
+    let rescan = rescan.unwrap_or(true);
+    tauri::async_runtime::spawn_blocking(move || snapshot_value(&paths, rescan))
+        .await
+        .map_err(|error| format!("Snapshot task failed: {error}"))?
+}
+
+#[tauri::command]
+pub async fn refresh_data(state: State<'_, AppState>) -> Result<Value, String> {
+    let paths = state.paths.clone();
+    tauri::async_runtime::spawn_blocking(move || {
+        let (snapshot, _status) = refresh_value(&paths)?;
+        Ok(snapshot)
+    })
+    .await
+    .map_err(|error| format!("Refresh task failed: {error}"))?
+}
+
+#[tauri::command]
+pub async fn get_app_settings(state: State<'_, AppState>) -> Result<settings::Settings, String> {
+    let paths = state.paths.clone();
+    tauri::async_runtime::spawn_blocking(move || Ok(get_settings(&paths)))
+        .await
+        .map_err(|error| format!("Settings task failed: {error}"))?
+}
+
+#[tauri::command]
+pub async fn save_app_settings(
+    state: State<'_, AppState>,
+    value: settings::Settings,
+) -> Result<settings::Settings, String> {
+    let paths = state.paths.clone();
+    tauri::async_runtime::spawn_blocking(move || save_settings_value(&paths, value))
+        .await
+        .map_err(|error| format!("Settings task failed: {error}"))?
+}
+
+#[tauri::command]
+pub async fn open_prices(state: State<'_, AppState>) -> Result<String, String> {
+    let paths = state.paths.clone();
+    tauri::async_runtime::spawn_blocking(move || {
+        let file = ensure_prices(&paths)?;
+        open_with_default_app(&file)?;
+        Ok(display(&file))
+    })
+    .await
+    .map_err(|error| format!("Open prices task failed: {error}"))?
+}
+
+#[tauri::command]
+pub async fn reveal_prices(state: State<'_, AppState>) -> Result<String, String> {
+    let paths = state.paths.clone();
+    tauri::async_runtime::spawn_blocking(move || {
+        let file = ensure_prices(&paths)?;
+        reveal_in_explorer(&file)?;
+        Ok(display(&file))
+    })
+    .await
+    .map_err(|error| format!("Reveal prices task failed: {error}"))?
+}
+
+#[tauri::command]
+pub async fn reveal_database(state: State<'_, AppState>) -> Result<String, String> {
+    let paths = state.paths.clone();
+    tauri::async_runtime::spawn_blocking(move || {
+        reveal_in_explorer(&paths.database_path)?;
+        Ok(display(&paths.database_path))
+    })
+    .await
+    .map_err(|error| format!("Reveal database task failed: {error}"))?
+}
+
+#[tauri::command]
+pub async fn export_data(
+    state: State<'_, AppState>,
+    format: String,
+) -> Result<export::ExportResult, String> {
+    let paths = state.paths.clone();
+    tauri::async_runtime::spawn_blocking(move || export_value(&paths, &format))
+        .await
+        .map_err(|error| format!("Export task failed: {error}"))?
+}
+
+#[tauri::command]
+pub async fn get_diagnostics(state: State<'_, AppState>) -> Result<Diagnostics, String> {
+    let paths = state.paths.clone();
+    tauri::async_runtime::spawn_blocking(move || Ok(diagnostics_value(&paths)))
+        .await
+        .map_err(|error| format!("Diagnostics task failed: {error}"))?
+}
+
