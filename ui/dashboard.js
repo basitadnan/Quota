@@ -1,26 +1,39 @@
 (function () {
   'use strict';
-  const D = window.TOKEN_USAGE;
   const TU = window.TU;
-  if (!D || !TU) return;
-
-  const FX_PKR_PER_USD = 278.5;
-  const pkrFmt = new Intl.NumberFormat('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-  const RANGES = {
-    today: { period: D.periods.today, kicker: 'Total tokens · today, 24 Dec 2026', chip: 'Day · 24 Dec', appChip: 'Today' },
-    month: { period: D.periods.month, kicker: 'Total tokens · December 2026', chip: 'Month · Dec 2026', appChip: 'December 2026' },
-    all: { period: D.periods.all, kicker: 'Total tokens · all time', chip: 'All time', appChip: 'All time' }
-  };
-  const state = { range: 'all' };
   const esc = TU.escapeHtml;
   const $ = TU.$;
+  const pkrFmt = new Intl.NumberFormat('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  const ANATOMY = [
+    { key: 'new_input', label: 'New input', color: 'var(--blue)' },
+    { key: 'cache_read', label: 'Cache read', color: 'var(--mint)' },
+    { key: 'output', label: 'Output', color: 'var(--coral)' },
+    { key: 'reasoning', label: 'Reasoning', color: 'var(--violet)' }
+  ];
+  const state = { range: 'all', fx: 278.5 };
+
+  function data() { return window.TOKEN_USAGE; }
+  function fx() { return Number(state.fx) || 278.5; }
+
+  function ranges() {
+    const D = data();
+    const today = (D && D.meta && D.meta.today) || (D && D.today) || '';
+    const month = today.slice(0, 7);
+    const monthName = month ? TU.monthsShort[Number(month.slice(5, 7)) - 1] + ' ' + month.slice(0, 4) : 'This month';
+    const todayLabel = today ? TU.dateMedium(today) : 'Today';
+    return {
+      today: { period: D.periods.today, kicker: 'Total tokens · today, ' + todayLabel, chip: 'Day · ' + today.slice(5), appChip: 'Today' },
+      month: { period: D.periods.month, kicker: 'Total tokens · ' + monthName, chip: 'Month · ' + monthName, appChip: monthName },
+      all: { period: D.periods.all, kicker: 'Total tokens · all time', chip: 'All time', appChip: 'All time' }
+    };
+  }
 
   function approx(n) {
     if (n >= 1e9) return TU.compact(n, 3);
     if (n >= 1e6) return TU.compact(n, 2);
     return TU.compact(n, 1);
   }
-  function pkrNumber(usd) { return pkrFmt.format(usd * FX_PKR_PER_USD); }
+  function pkrNumber(usd) { return pkrFmt.format(usd * fx()); }
   function pkrRaw(item, info) {
     const known = Number(item.known_cost || 0);
     if (info.kind === 'free') return 'Free';
@@ -37,11 +50,11 @@
   }
   function pkrNote(item, info) {
     const cov = Number(item.coverage || 0);
-    const fx = 'FX ' + FX_PKR_PER_USD.toFixed(1) + ' PKR/USD';
-    if (info.kind === 'free') return fx + ' · configured free';
-    if (info.kind === 'known') return fx + ' · complete rates';
-    if (info.partial) return fx + ' · ' + (100 - cov).toFixed(1) + '% unpriced';
-    return fx + ' · no rate configured';
+    const tag = 'FX ' + fx().toFixed(1) + ' PKR/USD';
+    if (info.kind === 'free') return tag + ' · configured free';
+    if (info.kind === 'known') return tag + ' · complete rates';
+    if (info.partial) return tag + ' · ' + (100 - cov).toFixed(1) + '% unpriced';
+    return tag + ' · no rate configured';
   }
   function usdNote(item, info) {
     const cov = Number(item.coverage || 0);
@@ -69,6 +82,7 @@
     return 'Unknown · no rates configured';
   }
   function activeDays(key) {
+    const D = data();
     if (key === 'today') return 1;
     if (key === 'month') {
       return D.daily.filter(function (d) {
@@ -81,15 +95,22 @@
     return t.tokens ? (t.cache_read / t.tokens * 100).toFixed(1) + '%' : '0%';
   }
 
-  const ANATOMY = [
-    { key: 'new_input', label: 'New input', color: 'var(--blue)' },
-    { key: 'cache_read', label: 'Cache read', color: 'var(--mint)' },
-    { key: 'output', label: 'Output', color: 'var(--coral)' },
-    { key: 'reasoning', label: 'Reasoning', color: 'var(--violet)' }
-  ];
+  function renderMeta() {
+    const D = data();
+    const meta = D.meta || {};
+    const tz = meta.tz_abbr || '';
+    const label = meta.snapshot_label || (meta.today ? TU.dateMedium(meta.today) : 'Today');
+    const snapText = 'Snapshot ' + label + (tz ? ' · ' + tz : '');
+    TU.setText('#snap-text', snapText);
+    TU.setText('#fx-value', fx().toFixed(1));
+    TU.setText('#fx-pop-rate', '1 USD = ' + fx().toFixed(1) + ' PKR');
+    TU.setText('#fx-chip', 'FX ' + fx().toFixed(1) + ' PKR/USD');
+    TU.setText('#foot-snapshot', 'Snapshot ' + label + (tz ? ' · ' + tz : '') + ' · days grouped in ' + (meta.timezone || 'local time') + ' · ' + (meta.active_days || 0) + ' active days');
+    TU.setText('#foot-rates', 'Rates prices.toml only · PKR manual FX ' + fx().toFixed(1) + ' PKR/USD · no guessed cost, no zero placeholder');
+  }
 
   function renderTotal(key) {
-    const cfg = RANGES[key], t = cfg.period.total;
+    const cfg = ranges()[key], t = cfg.period.total;
     TU.setText('#total-kicker', cfg.kicker);
     TU.setText('#range-chip', cfg.chip);
     TU.setText('#total-exact', TU.num(t.tokens));
@@ -125,7 +146,7 @@
   }
 
   function renderApps(key) {
-    const cfg = RANGES[key], period = cfg.period, total = period.total.tokens;
+    const cfg = ranges()[key], period = cfg.period, total = period.total.tokens;
     TU.setText('#apps-kicker', 'Token per app · ' + cfg.appChip.toLowerCase());
     const apps = [
       { name: 'WorkBuddy', mark: 'W', cls: 'wb', data: period.workbuddy },
@@ -150,7 +171,22 @@
   }
 
   function renderPeak() {
-    const p = D.peak;
+    const p = data().peak;
+    if (!p) {
+      TU.$('#peak-panel').classList.add('is-empty');
+      TU.setText('#peak-day', '—');
+      TU.setText('#peak-month', 'No usage yet');
+      TU.setText('#peak-weekday', '');
+      TU.setText('#peak-req', '0');
+      TU.setText('#peak-tokens', '0');
+      TU.setText('#peak-compact', '');
+      TU.setText('#peak-price-usd', 'Unknown');
+      TU.setText('#peak-price-pkr', 'Unknown');
+      TU.setText('#peak-coverage', '0.0%');
+      TU.setText('#peak-cost-note', '');
+      return;
+    }
+    TU.$('#peak-panel').classList.remove('is-empty');
     const parts = p.date.split('-').map(Number);
     const date = new Date(Date.UTC(parts[0], parts[1] - 1, parts[2]));
     const info = TU.costInfo(p);
@@ -169,7 +205,7 @@
     const cov = Number(p.coverage || 0);
     let note;
     if (info.kind === 'free') note = 'All variants are configured at zero — cost is Free in USD and PKR.';
-    else if (info.kind === 'known') note = 'Complete rates configured — USD and PKR convert at FX ' + FX_PKR_PER_USD.toFixed(1) + '.';
+    else if (info.kind === 'known') note = 'Complete rates configured — USD and PKR convert at FX ' + fx().toFixed(1) + '.';
     else if (info.partial) note = cov.toFixed(1) + '% rated (free only) · ' + (100 - cov).toFixed(1) + '% unpriced — USD/PKR cost Unknown.';
     else note = 'No configured rates cover this day — USD/PKR cost Unknown.';
     TU.$('#peak-cost-note').textContent = note;
@@ -183,7 +219,21 @@
   }
 
   function renderTopModel() {
+    const D = data();
     const m = D.models[0];
+    if (!m) {
+      TU.setText('#top-model-name', 'No models yet');
+      TU.setText('#top-model-sub', '');
+      TU.setText('#top-model-tokens', '0');
+      TU.setText('#top-model-compact', '');
+      TU.$('#top-model-track').style.width = '0%';
+      TU.setText('#top-model-share', '0%');
+      TU.setText('#top-model-pill', 'Unknown');
+      TU.setText('#top-model-cost-detail', '');
+      TU.setText('#top-model-pkr', '');
+      TU.setText('#top-model-vs', '');
+      return;
+    }
     const total = D.periods.all.total.tokens;
     const share = total ? m.tokens / total * 100 : 0;
     const info = TU.costInfo(m);
@@ -204,6 +254,7 @@
   }
 
   function modelRow(m, idx) {
+    const D = data();
     const total = D.periods.all.total.tokens;
     const share = total ? m.tokens / total * 100 : 0;
     const info = TU.costInfo(m);
@@ -222,6 +273,8 @@
   }
 
   function renderModels() {
+    if (TU.renderExplorer) { TU.renderExplorer(); return; }
+    const D = data();
     const rows = D.models.map(modelRow);
     TU.$('#model-list').innerHTML = '<div class="model-col">' + rows.slice(0, 8).join('') + '</div>' +
       '<div class="model-col">' + rows.slice(8).join('') + '</div>';
@@ -234,7 +287,7 @@
   }
 
   function selectRange(key) {
-    if (!RANGES[key] || state.range === key) return;
+    if (!ranges()[key] || state.range === key) return;
     state.range = key;
     TU.$$('.seg button').forEach(function (b) {
       b.setAttribute('aria-pressed', String(b.dataset.range === key));
@@ -242,11 +295,18 @@
     renderRange();
   }
 
+  function renderAll() {
+    renderMeta();
+    renderRange();
+    renderPeak();
+    renderTopModel();
+    renderModels();
+  }
+
   TU.$$('.seg button').forEach(function (b) {
     b.addEventListener('click', function () { selectRange(b.dataset.range); });
   });
 
-  // FX / pricing-rules popover
   const fxBtn = $('#fx-btn');
   const fxPop = $('#fx-pop');
   function closeFx() {
@@ -263,24 +323,7 @@
   document.addEventListener('click', closeFx);
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeFx(); });
 
-  // Re-render the frozen snapshot
-  const refreshBtn = $('#refresh-btn');
-  refreshBtn.addEventListener('click', function () {
-    refreshBtn.classList.remove('spin');
-    void refreshBtn.offsetWidth;
-    refreshBtn.classList.add('spin');
-    renderRange();
-    renderPeak();
-    renderTopModel();
-    renderModels();
-    const snap = $('#snap-text');
-    const old = snap.textContent;
-    snap.textContent = 'Re-read snapshot · 24 Dec 2026';
-    window.setTimeout(function () { snap.textContent = old; }, 1500);
-  });
-
-  renderRange();
-  renderPeak();
-  renderTopModel();
-  renderModels();
+  TU.render = renderAll;
+  TU.selectRange = selectRange;
+  TU.setFx = function (value) { state.fx = value; };
 })();
