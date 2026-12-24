@@ -761,4 +761,120 @@ output = 2.0
         let only_unknown = build(&events[2..], &prices, today, &BuildInfo::default());
         assert_eq!(only_unknown.periods.all.total.cost_state, "unknown");
     }
+
+    #[test]
+    fn handles_empty_stored_events_without_placeholders() {
+        let today = local_date(2026, 12, 24).date_naive();
+        let prices = PriceBook::from_toml(
+            r#"[rates."wb/free"]
+input = 0.0
+cache_read = 0.0
+cache_write = 0.0
+output = 0.0
+"#,
+        )
+        .unwrap();
+        let snapshot = build(&[], &prices, today, &BuildInfo::default());
+
+        assert_eq!(snapshot.periods.all.total.tokens, 0);
+        assert_eq!(snapshot.periods.all.total.cost_state, "unknown");
+        assert_eq!(snapshot.periods.all.total.coverage, 0.0);
+        assert!(snapshot.models.is_empty());
+        assert!(snapshot.daily.is_empty());
+        assert!(snapshot.variants.is_empty());
+        assert!(snapshot.peak.is_none());
+        assert_eq!(snapshot.meta.active_days, 0);
+        assert_eq!(snapshot.meta.variants_total, 0);
+        assert_eq!(snapshot.meta.priced_tokens, 0);
+        assert_eq!(snapshot.meta.unpriced_tokens, 0);
+        assert_eq!(snapshot.meta.last_event, "No events yet");
+        assert!(snapshot.meta.range.opencode.is_none());
+        assert!(snapshot.meta.range.workbuddy.is_none());
+        assert_eq!(snapshot.today, "2026-12-24");
+        assert_eq!(snapshot.meta.snapshot_label, "24 Dec 2026");
+    }
+
+    #[test]
+    fn serializes_flat_rows_and_exposes_metadata_and_merge_details() {
+        let day = local_date(2026, 12, 24);
+        let prices = PriceBook::from_toml(
+            r#"[rates."wb/hy4-free"]
+input = 0.0
+cache_read = 0.0
+cache_write = 0.0
+output = 0.0
+"#,
+        )
+        .unwrap();
+        let events = vec![
+            event(
+                "workbuddy",
+                "a",
+                day,
+                "hy4",
+                "HY4",
+                "wb/hy4-free",
+                100,
+                0,
+                0,
+                0,
+            ),
+            event(
+                "opencode",
+                "b",
+                day - Duration::days(1),
+                "hy4",
+                "HY4",
+                "oc/hy4-paid",
+                900,
+                0,
+                0,
+                0,
+            ),
+        ];
+        let info = BuildInfo {
+            warnings: vec!["OpenCode source unavailable".to_string()],
+            scanned: ScanInfo {
+                opencode: 24,
+                workbuddy: 3,
+                stored: 27,
+            },
+            database_path: Some("usage.db".to_string()),
+            prices_path: Some("prices.toml".to_string()),
+        };
+        let snapshot = build(&events, &prices, day.date_naive(), &info);
+
+        let model = &snapshot.models[0];
+        assert_eq!(model.variants.len(), 2);
+        assert_eq!(model.tool_tokens.opencode, 900);
+        assert_eq!(model.tool_tokens.workbuddy, 100);
+        assert_eq!(model.metric.coverage, 10.0);
+        assert_eq!(snapshot.meta.variants_total, 2);
+        assert_eq!(snapshot.meta.variants_free, 1);
+        assert_eq!(snapshot.meta.variants_unknown, 1);
+        assert_eq!(snapshot.meta.variants_partial, 0);
+        assert_eq!(snapshot.meta.priced_tokens, 100);
+        assert_eq!(snapshot.meta.unpriced_tokens, 900);
+        assert_eq!(snapshot.meta.priced_share, 10.0);
+        assert_eq!(snapshot.meta.unpriced_variants.len(), 1);
+        assert_eq!(snapshot.meta.unpriced_variants[0].variant_key, "oc/hy4-paid");
+        assert_eq!(snapshot.meta.warnings, vec!["OpenCode source unavailable"]);
+        assert_eq!(snapshot.meta.scanned.stored, 27);
+        assert_eq!(snapshot.meta.database_path.as_deref(), Some("usage.db"));
+        assert_eq!(snapshot.meta.range.opencode, Some([
+            "2026-12-23".to_string(),
+            "2026-12-23".to_string()
+        ]));
+        assert_eq!(snapshot.meta.range.workbuddy, Some([
+            "2026-12-24".to_string(),
+            "2026-12-24".to_string()
+        ]));
+        assert!(snapshot.meta.last_event.starts_with("24 Dec 2026 · "));
+
+        let value = serde_json::to_value(&snapshot).unwrap();
+        assert_eq!(value["models"][0]["tokens"], 1000);
+        assert_eq!(value["daily"][0]["date"], "2026-12-23");
+        assert_eq!(value["daily"][0]["tokens"], 900);
+        assert!(value["models"][0].get("metric").is_none());
+    }
 }
