@@ -68,7 +68,6 @@
       const data = flattenMetric(raw);
       window.TOKEN_USAGE = data;
       applySettingsToView();
-      TU.render();
       const warnings = (data.meta && data.meta.warnings) || [];
       if (!data.models || data.models.length === 0) {
         banner('No usage events yet. Add local OpenCode or WorkBuddy history, then refresh.', 'empty');
@@ -98,9 +97,9 @@
 
   function applySettingsToView() {
     TU.setFx(Number(settings.fx_pkr_per_usd) || DEFAULTS.fx_pkr_per_usd);
-    TU.render();
     const range = settings.default_range;
     if (range === 'today' || range === 'month' || range === 'all') TU.selectRange(range);
+    TU.render();
   }
 
   function scheduleAutoRefresh() {
