@@ -2,6 +2,7 @@ pub mod model;
 pub mod opencode;
 pub mod prices;
 pub mod report;
+pub mod snapshot;
 pub mod store;
 pub mod workbuddy;
 
