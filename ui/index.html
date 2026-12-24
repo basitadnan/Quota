@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Token Usage — Dashboard</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="dashboard.css">
+</head>
+<body>
+<div class="app">
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-mark" aria-hidden="true">Σ</span>
+      <span class="brand-text">
+        <strong>Token Usage</strong>
+        <small>AI token &amp; cost dashboard</small>
+      </span>
+    </div>
+
+    <div class="seg" role="group" aria-label="Time range">
+      <button type="button" data-range="today" aria-pressed="false">Day</button>
+      <button type="button" data-range="month" aria-pressed="false">Month</button>
+      <button type="button" data-range="all" aria-pressed="true">Total</button>
+    </div>
+
+    <div class="top-right">
+      <span class="snap-pill"><i aria-hidden="true"></i><span id="snap-text">Snapshot 24 Dec 2026 · 15:20 PKT</span></span>
+      <button type="button" class="fx-btn" id="fx-btn" aria-expanded="false" aria-controls="fx-pop" title="PKR conversion and pricing rules">FX <b>278.5</b></button>
+      <button type="button" class="icon-btn" id="refresh-btn" aria-label="Re-render snapshot" title="Re-render snapshot">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 0 0-14.3-4.6L4 8"/><path d="M4 4v4h4"/><path d="M4 13a8 8 0 0 0 14.3 4.6L20 16"/><path d="M20 20v-4h-4"/></svg>
+      </button>
+      <div class="fx-pop" id="fx-pop" hidden role="note">
+        <span class="fx-pop-k">PKR conversion</span>
+        <p><b>1 USD = 278.5 PKR</b> — a manual conversion rate for this snapshot, not a live quote.</p>
+        <p>Costs convert only when a USD cost is known. Free variants read <b>Free</b>; unpriced tokens stay <b>Unknown</b> — never a zero-rupee placeholder.</p>
+        <p>Token rates come only from <b>prices.toml</b>. Unconfigured rates are never guessed.</p>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section class="grid-top" aria-label="Totals and peak usage">
+      <article class="panel total-panel" aria-labelledby="total-kicker">
+        <div class="panel-head">
+          <span class="kicker" id="total-kicker">Total tokens · all time</span>
+          <span class="chip" id="range-chip">All time</span>
+        </div>
+
+        <div class="total-line">
+          <div class="total-big">
+            <span id="total-exact">2,805,196,236</span>
+            <span class="approx" id="total-approx">≈ 2.805B</span>
+          </div>
+          <div class="facts" id="total-facts" aria-label="Period summary"></div>
+        </div>
+
+        <div class="cost-grid">
+          <div class="cost-box" id="cost-usd-box">
+            <div class="cost-head">
+              <span class="hf">Estimated cost · USD</span>
+              <span class="state-pill partial" id="cost-usd-state">Partial rates</span>
+            </div>
+            <div class="cost-main">
+              <span class="cost-value unknown" id="cost-usd">Unknown</span>
+              <span class="cost-note" id="cost-usd-note"></span>
+            </div>
+          </div>
+          <div class="cost-box pkr" id="cost-pkr-box">
+            <div class="cost-head">
+              <span class="hf">Estimated cost · PKR</span>
+              <span class="fx-chip">FX 278.5 PKR/USD</span>
+            </div>
+            <div class="cost-main">
+              <span class="cost-value unknown" id="cost-pkr">Unknown</span>
+              <span class="cost-note" id="cost-pkr-note"></span>
+            </div>
+          </div>
+        </div>
+
+        <div class="anatomy" id="anatomy-bar" aria-hidden="true"></div>
+        <div class="anatomy-legend" id="anatomy-legend"></div>
+      </article>
+
+      <article class="panel peak-panel" aria-labelledby="peak-kicker">
+        <div class="panel-head">
+          <span class="kicker" id="peak-kicker">Highest usage day</span>
+          <span class="chip">All time</span>
+        </div>
+
+        <div class="peak-date">
+          <span class="peak-day" id="peak-day">17</span>
+          <div>
+            <div class="peak-month" id="peak-month">Nov 2026</div>
+            <div class="peak-weekday" id="peak-weekday">Tuesday</div>
+          </div>
+          <div class="peak-requests"><b id="peak-req">1,597</b><span>requests</span></div>
+        </div>
+
+        <div class="peak-tokens">
+          <span class="peak-token-label">Tokens that day</span>
+          <b id="peak-tokens">240,385,446</b>
+          <span class="peak-compact" id="peak-compact">≈ 240.385M</span>
+        </div>
+
+        <div class="peak-price" id="peak-price">
+          <div><span>Est. cost · USD</span><b class="unknown" id="peak-price-usd">Unknown</b></div>
+          <div><span>Est. cost · PKR</span><b class="unknown" id="peak-price-pkr">Unknown</b></div>
+          <div><span>Rate coverage</span><b id="peak-coverage">14.1%</b></div>
+        </div>
+        <p class="peak-note" id="peak-cost-note"></p>
+
+        <div class="peak-bottom">
+          <div class="peak-split" aria-hidden="true">
+            <span class="wb" id="peak-wb-bar"></span><span class="oc" id="peak-oc-bar"></span>
+          </div>
+          <div class="peak-meta">
+            <span><i class="dot wb" aria-hidden="true"></i>WorkBuddy <b id="peak-wb"></b></span>
+            <span><i class="dot oc" aria-hidden="true"></i>OpenCode <b id="peak-oc"></b></span>
+          </div>
+        </div>
+      </article>
+    </section>
+
+    <section class="grid-mid" aria-label="App and top-model breakdown">
+      <article class="panel apps-panel" aria-labelledby="apps-kicker">
+        <div class="panel-head">
+          <span class="kicker" id="apps-kicker">Token per app · all time</span>
+          <span class="chip">USD · PKR</span>
+        </div>
+        <div id="app-list"></div>
+      </article>
+
+      <article class="panel top-model-panel" aria-labelledby="top-model-kicker">
+        <div class="panel-head">
+          <span class="kicker" id="top-model-kicker">Highest used model</span>
+          <span class="chip">All time</span>
+        </div>
+        <div class="top-model-name" id="top-model-name">DeepSeek V4.1 Flash</div>
+        <div class="top-model-sub" id="top-model-sub"></div>
+        <div class="top-model-figure">
+          <b id="top-model-tokens"></b>
+          <span id="top-model-compact"></span>
+        </div>
+        <div class="top-model-track" aria-hidden="true"><span id="top-model-track" style="width:0%"></span></div>
+        <div class="top-model-meta">
+          <span><b id="top-model-share"></b> of all tokens</span>
+          <span id="top-model-vs"></span>
+        </div>
+        <div class="top-model-foot">
+          <span class="pill unknown" id="top-model-pill"><i></i>Unknown</span>
+          <span class="cost-detail" id="top-model-cost-detail"></span>
+          <span class="pkr-tail" id="top-model-pkr"></span>
+        </div>
+      </article>
+    </section>
+
+    <section class="panel models-panel" aria-labelledby="models-kicker">
+      <div class="models-head">
+        <div>
+          <span class="kicker" id="models-kicker">Token per model</span>
+          <div class="models-title">Every model family, ranked by tokens.</div>
+        </div>
+        <span class="chip models-chip" id="models-count"></span>
+      </div>
+      <div class="model-cols" id="model-list"></div>
+    </section>
+  </main>
+
+  <footer class="foot">
+    <span><b>Snapshot</b> 24 Dec 2026 · 15:20 PKT · days grouped in PKT (UTC+05:00) · 53 active days</span>
+    <span><b>Rates</b> prices.toml only · <b>PKR</b> manual FX 278.5 PKR/USD · no guessed cost, no zero placeholder</span>
+  </footer>
+</div>
+
+<script src="data.js"></script>
+<script src="common.js"></script>
+<script src="dashboard.js"></script>
+</body>
+</html>
