@@ -1,0 +1,16 @@
+{
+  "name": "token-usage",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Local desktop dashboard for AI token usage and estimated costs.",
+  "scripts": {
+    "build:ui": "node scripts/build-ui.mjs",
+    "test:ui": "node tests/ui-smoke.mjs",
+    "tauri": "tauri",
+    "app:dev": "tauri dev",
+    "app:build": "tauri build"
+  },
+  "devDependencies": {
+    "@tauri-apps/cli": "2.13.1"
+  }
+}
