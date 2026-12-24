@@ -58,3 +58,38 @@
           (variantsFor(m).map(variantHtml).join('') || '<div class="variant-empty">No variant details recorded.</div>') +
         '</div>'
       : '';
+    return '<div class="model-entry">' +
+      '<button type="button" class="model-row" data-model="' + esc(m.model_key) + '" aria-expanded="' + open + '"' +
+        (open ? ' aria-controls="variants-' + esc(m.model_key) + '"' : '') +
+        ' title="' + esc(m.model_name + ' — ' + info.aria) + '">' +
+        '<span class="m-rank">' + String(idx + 1).padStart(2, '0') + '</span>' +
+        '<div class="m-id"><div class="m-name">' + esc(m.model_name) + '<span class="expand-caret" aria-hidden="true">' + (open ? '▾' : '▸') + '</span></div>' +
+          '<div class="m-sub">' + vars + ' variant' + (vars === 1 ? '' : 's') + ' merged · ' + TU.num(m.requests) + ' requests</div>' +
+          '<div class="m-track" aria-hidden="true"><span style="width:' + share.toFixed(1) + '%"></span></div></div>' +
+        '<div class="m-val"><b>' + TU.num(m.tokens) + '</b><span>' + share.toFixed(1) + '% of tokens · ≈ ' + approx(m.tokens) + '</span></div>' +
+        '<div class="m-cost"><span class="pill ' + pill.cls + '"><i></i>' + pill.text + '</span><small>' + note + '</small></div>' +
+      '</button>' + details +
+    '</div>';
+  }
+
+  function filteredModels() {
+    const D = window.TOKEN_USAGE;
+    const q = state.query.trim().toLowerCase();
+    const list = (D && D.models ? D.models.slice() : []).filter(function (m) {
+      if (!q) return true;
+      return m.model_name.toLowerCase().indexOf(q) >= 0 ||
+        m.model_key.toLowerCase().indexOf(q) >= 0 ||
+        m.variants.some(function (v) { return v.toLowerCase().indexOf(q) >= 0; });
+    });
+    list.sort(function (a, b) {
+      if (state.sort === 'name') return a.model_name.localeCompare(b.model_name);
+      if (state.sort === 'requests') return b.requests - a.requests;
+      if (state.sort === 'coverage') return Number(b.coverage || 0) - Number(a.coverage || 0);
+      return b.tokens - a.tokens;
+    });
+    return list;
+  }
+
+  function renderExplorer() {
+    const D = window.TOKEN_USAGE;
+    const rows = filteredModels().map(modelHtml);
