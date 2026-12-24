@@ -257,3 +257,116 @@ pub async fn get_diagnostics(state: State<'_, AppState>) -> Result<Diagnostics, 
         .map_err(|error| format!("Diagnostics task failed: {error}"))?
 }
 
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use std::fs;
+    use std::time::{SystemTime, UNIX_EPOCH};
+    use token_usage::model::UsageEvent;
+    use token_usage::store::Store;
+
+    fn temp_paths(tag: &str) -> AppPaths {
+        let nanos = SystemTime::now()
+            .duration_since(UNIX_EPOCH)
+            .unwrap()
+            .as_nanos();
+        let root: PathBuf = std::env::temp_dir().join(format!(
+            "token-usage-commands-{tag}-{}-{nanos}",
+            std::process::id()
+        ));
+        let home = root.join("home");
+        AppPaths::from_roots(&home, &root.join("roaming"), &root.join("local"))
+    }
+
+    fn cleanup(paths: &AppPaths) {
+        let _ = fs::remove_dir_all(paths.home.parent().unwrap());
+    }
+
+    #[test]
+    fn snapshot_value_handles_empty_and_seeded_storage() {
+        let empty_paths = temp_paths("empty");
+        let empty = snapshot_value(&empty_paths, true).unwrap();
+        assert_eq!(empty["periods"]["all"]["total"]["tokens"], 0);
+        assert_eq!(empty["models"].as_array().unwrap().len(), 0);
+        assert!(empty["peak"].is_null());
+        assert_eq!(empty["meta"]["warnings"].as_array().unwrap().len(), 2);
+        assert!(empty["meta"]["prices_path"].as_str().unwrap().ends_with("prices.toml"));
+        cleanup(&empty_paths);
+
+        let paths = temp_paths("seeded");
+        let mut store = Store::open(&paths.database_path).unwrap();
+        store
+            .upsert(&[UsageEvent {
+                tool: "workbuddy".to_string(),
+                request_id: "r-1".to_string(),
+                ts_ms: chrono::Local::now().timestamp_millis(),
+                model_key: "hy4-flash".to_string(),
+                model_name: "HY4 Flash".to_string(),
+                variant_key: "workbuddy/hy4flash-free".to_string(),
+                new_input: 100,
+                cache_read: 400,
+                cache_write: 0,
+                output: 50,
+                reasoning: 50,
+            }])
+            .unwrap();
+        drop(store);
+
+        let seeded = snapshot_value(&paths, true).unwrap();
+        assert_eq!(seeded["periods"]["all"]["total"]["tokens"], 600);
+        assert_eq!(seeded["periods"]["all"]["total"]["cost_state"], "free");
+        assert_eq!(seeded["models"][0]["model_name"], "HY4 Flash");
+        assert_eq!(seeded["peak"]["tokens"], 600);
+        assert_eq!(seeded["daily"].as_array().unwrap().len(), 1);
+        cleanup(&paths);
+    }
+
+    #[test]
+    fn settings_round_trip_and_validation() {
+        let paths = temp_paths("settings");
+        assert_eq!(get_settings(&paths), settings::Settings::default());
+
+        let updated = settings::Settings {
+            fx_pkr_per_usd: 300.0,
+            auto_refresh_minutes: 10,
+            default_range: "month".into(),
+        };
+        assert_eq!(save_settings_value(&paths, updated.clone()).unwrap(), updated);
+        assert_eq!(get_settings(&paths), updated);
+
+        assert!(save_settings_value(
+            &paths,
+            settings::Settings {
+                fx_pkr_per_usd: -1.0,
+                ..updated.clone()
+            }
+        )
+        .is_err());
+        assert_eq!(get_settings(&paths), updated);
+        cleanup(&paths);
+    }
+
+    #[test]
+    fn refresh_export_diagnostics_and_prices_helpers() {
+        let paths = temp_paths("helpers");
+        let (snapshot, status) = refresh_value(&paths).unwrap();
+        assert_eq!(snapshot["meta"]["scanned"]["stored"], 0);
+        assert!(status.prices_created);
+        assert_eq!(status.warnings.len(), 2);
+        assert_eq!(ensure_prices(&paths).unwrap(), paths.prices_path);
+
+        let json = export_value(&paths, "json").unwrap();
+        assert_eq!(json.format, "json");
+        assert!(json.bytes > 0);
+        assert!(fs::remove_file(&json.path).is_ok());
+        assert!(export_value(&paths, "xml").is_err());
+
+        let diag = diagnostics_value(&paths);
+        assert_eq!(diag.version, "1.0.0");
+        assert!(diag.prices_exists);
+        assert!(diag.database_exists);
+        assert_eq!(diag.settings, settings::Settings::default());
+        assert!(diag.warnings.is_empty());
+        cleanup(&paths);
+    }
+}
