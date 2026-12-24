@@ -93,3 +93,30 @@
   function renderExplorer() {
     const D = window.TOKEN_USAGE;
     const rows = filteredModels().map(modelHtml);
+    TU.$('#model-list').innerHTML = '<div class="model-col">' + rows.slice(0, 8).join('') + '</div>' +
+      '<div class="model-col">' + rows.slice(8).join('') + '</div>';
+    const total = (D && D.models) ? D.models.length : 0;
+    TU.setText('#models-count', rows.length === total
+      ? total + ' families · variants merged · all time'
+      : rows.length + ' of ' + total + ' families');
+
+    TU.$$('#model-list .model-row').forEach(function (row) {
+      row.addEventListener('click', function () {
+        const key = row.dataset.model;
+        if (state.expanded.has(key)) state.expanded.delete(key);
+        else state.expanded.add(key);
+        renderExplorer();
+      });
+    });
+  }
+
+  TU.$$('#model-search').forEach(function (input) {
+    input.addEventListener('input', function () { state.query = input.value; renderExplorer(); });
+  });
+  TU.$$('#model-sort').forEach(function (select) {
+    select.addEventListener('change', function () { state.sort = select.value; renderExplorer(); });
+  });
+
+  TU.renderExplorer = renderExplorer;
+  TU.explorerState = state;
+})();
