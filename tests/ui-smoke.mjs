@@ -88,3 +88,38 @@ for (const script of ['common.js', 'dashboard.js', 'explorer.js', 'bridge.js']) 
   assert.ok(html.includes('src="' + script + '"'), 'index.html must load ' + script);
 }
 assert.ok(!existsSync(join(dist, 'data.js')), 'personal data.js must not be bundled');
+
+// 2. No hardcoded snapshot date or FX in the source.
+for (const file of ['ui/index.html', 'ui/dashboard.js', 'ui/bridge.js']) {
+  const text = readFileSync(join(root, file), 'utf8');
+  assert.ok(!text.includes('24 Dec 2026'), file + ' has a hardcoded snapshot date');
+  assert.ok(!text.includes('15:20 PKT'), file + ' has a hardcoded snapshot time');
+}
+
+// 3. Load frozen browser snapshot and shared helpers.
+run('mockups/data.js');
+run('ui/common.js');
+run('ui/dashboard.js');
+run('ui/explorer.js');
+assert.equal(typeof sandbox.TU.render, 'function');
+assert.equal(typeof sandbox.TU.renderExplorer, 'function');
+assert.equal(sandbox.TOKEN_USAGE.periods.all.total.tokens, 2805196236);
+
+// 4. Render without errors and verify cost integrity.
+sandbox.TU.setFx(278.5);
+sandbox.TU.render();
+assert.equal(getEl('#total-exact').textContent, '2,805,196,236');
+assert.equal(getEl('#fx-value').textContent, '278.5');
+assert.ok(!String(getEl('#cost-usd').textContent).includes('$0.0000'), 'never show a fake $0');
+assert.ok(getEl('#model-list').innerHTML.includes('DeepSeek V4.1 Flash'));
+
+// 5. Explorer search and sort.
+sandbox.TU.explorerState.query = 'deepseek';
+sandbox.TU.renderExplorer();
+assert.ok(getEl('#models-count').textContent.startsWith('1 of ') || getEl('#models-count').textContent.includes('families'));
+sandbox.TU.explorerState.query = '';
+sandbox.TU.explorerState.sort = 'name';
+sandbox.TU.renderExplorer();
+assert.ok(getEl('#model-list').innerHTML.length > 0);
+
+console.log('UI smoke test passed');
