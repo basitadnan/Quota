@@ -54,3 +54,29 @@ pub fn snapshot_value(paths: &AppPaths, rescan: bool) -> Result<Value, String> {
 }
 
 /// Rescans local AI tools and returns both the fresh snapshot and a short report.
+pub fn refresh_value(paths: &AppPaths) -> Result<(Value, RefreshStatus), String> {
+    let outcome = ingest::refresh(paths, true).map_err(|error| error.to_string())?;
+    let today = chrono::Local::now().date_naive();
+    let info = token_usage::snapshot::BuildInfo {
+        warnings: outcome.report.warnings.clone(),
+        scanned: token_usage::snapshot::ScanInfo {
+            opencode: outcome.report.opencode_count,
+            workbuddy: outcome.report.workbuddy_count,
+            stored: outcome.report.stored_count,
+        },
+        database_path: Some(paths.database_path.display().to_string()),
+        prices_path: Some(paths.prices_path.display().to_string()),
+    };
+    let snapshot = token_usage::snapshot::build(&outcome.events, &outcome.prices, today, &info);
+    let value =
+        serde_json::to_value(snapshot).map_err(|error| format!("Could not encode snapshot: {error}"))?;
+    let status = RefreshStatus {
+        opencode_scanned: outcome.report.opencode_count,
+        workbuddy_scanned: outcome.report.workbuddy_count,
+        stored_events: outcome.report.stored_count,
+        warnings: outcome.report.warnings,
+        prices_created: outcome.report.config_created,
+    };
+    Ok((value, status))
+}
+
