@@ -1,5 +1,6 @@
 pub mod model;
 pub mod opencode;
+pub mod paths;
 pub mod prices;
 pub mod report;
 pub mod snapshot;
