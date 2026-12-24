@@ -1,6 +1,5 @@
 /* Shared real-data helpers for the three token-usage mockups. */
 (function () {
-  const D = window.TOKEN_USAGE;
   const intFmt = new Intl.NumberFormat('en-US');
   const MONTHS_SHORT = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
   const MONTHS_LONG = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
@@ -121,6 +120,8 @@
   }
 
   function monthlySeries() {
+    const D = window.TOKEN_USAGE;
+    if (!D || !D.daily) return [];
     const buckets = new Map();
     D.daily.forEach(function (d) {
       const key = d.date.slice(0, 7);
