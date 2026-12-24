@@ -1,0 +1,8 @@
+pub mod model;
+pub mod opencode;
+pub mod prices;
+pub mod report;
+pub mod store;
+pub mod workbuddy;
+
+pub type Result<T> = std::result::Result<T, Box<dyn std::error::Error>>;
