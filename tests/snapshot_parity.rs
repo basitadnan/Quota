@@ -38,3 +38,42 @@ output = 0.0
     )
     .unwrap();
     let snapshot = snapshot::build(
+        &events,
+        &prices,
+        today,
+        &BuildInfo {
+            warnings: vec!["source missing".into()],
+            scanned: ScanInfo {
+                opencode: 0,
+                workbuddy: 3,
+                stored: 3,
+            },
+            database_path: Some("usage.db".into()),
+            prices_path: Some("prices.toml".into()),
+        },
+    );
+    let value = serde_json::to_value(&snapshot).unwrap();
+
+    assert_eq!(value["periods"]["all"]["total"]["tokens"], 1000);
+    assert_eq!(value["periods"]["all"]["total"]["requests"], 3);
+    assert_eq!(value["periods"]["all"]["total"]["cost_state"], "partial");
+    assert_eq!(value["periods"]["all"]["total"]["known_cost"], 0.0);
+    assert_eq!(value["periods"]["all"]["total"]["coverage"], 60.0);
+    assert_eq!(value["models"][0]["model_name"], "HY4 Flash");
+    assert_eq!(value["models"][0]["tokens"], 1000);
+    assert_eq!(value["peak"]["tokens"], 1000);
+    assert_eq!(value["meta"]["scanned"]["stored"], 3);
+    assert_eq!(value["meta"]["warnings"], json!(["source missing"]));
+    assert_eq!(value["today"], "2026-12-24");
+    assert_eq!(value["variants"].as_array().unwrap().len(), 2);
+
+    // Cost integrity: free variants are "free", never a fake $0 estimate; unpriced
+    // paid variants keep the row partial/unknown with zero known cost.
+    for row in value["variants"].as_array().unwrap() {
+        let cost_state = row["cost_state"].as_str().unwrap();
+        assert!(matches!(cost_state, "free" | "known" | "partial" | "unknown"));
+        if cost_state == "unknown" {
+            assert_eq!(row["known_cost"], 0.0);
+        }
+    }
+}
