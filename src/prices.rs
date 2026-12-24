@@ -36,6 +36,25 @@ impl PriceBook {
         Self::from_toml(&fs::read_to_string(path)?)
     }
 
+    /// Configured non-empty rates for one variant, keyed by token category.
+    pub fn rates_for(&self, variant_key: &str) -> BTreeMap<String, f64> {
+        let mut out = BTreeMap::new();
+        let Some(entry) = self.rates.get(variant_key) else {
+            return out;
+        };
+        for (name, value) in [
+            ("input", entry.input),
+            ("cache_read", entry.cache_read),
+            ("cache_write", entry.cache_write),
+            ("output", entry.output),
+        ] {
+            if let Some(rate) = value {
+                out.insert(name.to_string(), rate);
+            }
+        }
+        out
+    }
+
     /// USD cost for one request, or `None` when a used token category has no rate.
     pub fn cost(&self, event: &UsageEvent) -> Option<f64> {
         let entry = self.rates.get(&event.variant_key)?;
@@ -153,6 +172,22 @@ output = 2.0
         let partial = PriceBook::from_toml("[rates.\"x\"]\ninput = 1.0\n").unwrap();
         assert_eq!(partial.cost(&event("x")), None);
         assert_eq!(book.cost(&event("missing")), None);
+    }
+
+    #[test]
+    fn rates_for_lists_only_configured_categories() {
+        let book = PriceBook::from_toml(
+            r#"[rates."x"]
+input = 1.5
+output = 2.0
+"#,
+        )
+        .unwrap();
+        let rates = book.rates_for("x");
+        assert_eq!(rates.get("input"), Some(&1.5));
+        assert_eq!(rates.get("output"), Some(&2.0));
+        assert!(!rates.contains_key("cache_read"));
+        assert!(book.rates_for("missing").is_empty());
     }
 
     #[test]
