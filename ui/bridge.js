@@ -173,3 +173,53 @@
     const refreshBtn = $('#refresh-btn');
     refreshBtn.addEventListener('click', function () {
       refreshBtn.classList.remove('spin');
+      void refreshBtn.offsetWidth;
+      refreshBtn.classList.add('spin');
+      loadData(true);
+    });
+
+    $('#settings-btn').addEventListener('click', openSettings);
+    $('#settings-close').addEventListener('click', function () { $('#settings-panel').hidden = true; });
+    $('#settings-save').addEventListener('click', saveSettings);
+    $('#open-prices').addEventListener('click', function () { runAction('open_prices', {}, 'Opened prices.toml'); });
+    $('#reveal-prices').addEventListener('click', function () { runAction('reveal_prices', {}); });
+    $('#reveal-database').addEventListener('click', function () { runAction('reveal_database', {}); });
+    $('#run-diagnostics').addEventListener('click', function () {
+      runAction('get_diagnostics', {}).then(function (d) { if (d) fillDiagnostics(d); });
+    });
+
+    const exportBtn = $('#export-btn');
+    const exportPop = $('#export-pop');
+    exportBtn.addEventListener('click', function (e) {
+      e.stopPropagation();
+      exportPop.hidden = !exportPop.hidden;
+    });
+    exportPop.addEventListener('click', function (e) { e.stopPropagation(); });
+    TU.$$('#export-pop button').forEach(function (b) {
+      b.addEventListener('click', function () {
+        exportPop.hidden = true;
+        runAction('export_data', { format: b.dataset.format }, 'Exported ' + b.dataset.format.toUpperCase() + ' to Downloads');
+      });
+    });
+    document.addEventListener('click', function () { exportPop.hidden = true; });
+  }
+
+  async function init() {
+    inTauri = Boolean(window.__TAURI__ && window.__TAURI__.core && window.__TAURI__.core.invoke);
+    wireControls();
+    if (inTauri) {
+      try {
+        settings = await invoke('get_app_settings');
+      } catch (_) {
+        settings = Object.assign({}, DEFAULTS);
+      }
+      if (window.__TAURI__.event && window.__TAURI__.event.listen) {
+        window.__TAURI__.event.listen('tray-refresh', function () { loadData(true); });
+      }
+    }
+    scheduleAutoRefresh();
+    await loadData(true);
+  }
+
+  document.addEventListener('DOMContentLoaded', init);
+})();
