@@ -1,0 +1,45 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "Token Usage",
+  "version": "1.0.0",
+  "identifier": "com.basitadnan.tokenusage",
+  "build": {
+    "beforeBuildCommand": "node scripts/build-ui.mjs",
+    "frontendDist": "../dist"
+  },
+  "app": {
+    "withGlobalTauri": true,
+    "windows": [
+      {
+        "label": "main",
+        "title": "Token Usage",
+        "width": 1320,
+        "height": 900,
+        "minWidth": 960,
+        "minHeight": 640,
+        "resizable": true,
+        "fullscreen": false,
+        "center": true
+      }
+    ],
+    "security": {
+      "csp": null
+    }
+  },
+  "bundle": {
+    "active": true,
+    "targets": ["nsis"],
+    "icon": [
+      "icons/32x32.png",
+      "icons/128x128.png",
+      "icons/128x128@2x.png",
+      "icons/icon.ico",
+      "icons/icon.icns"
+    ],
+    "publisher": "Abdul Basit Adnan",
+    "copyright": "Copyright (c) 2026 Abdul Basit Adnan",
+    "category": "DeveloperTool",
+    "shortDescription": "Local AI token usage and cost dashboard",
+    "longDescription": "Token Usage reads local OpenCode and WorkBuddy history, aggregates tokens by day, app and model, and estimates cost only from rates configured in prices.toml."
+  }
+}
