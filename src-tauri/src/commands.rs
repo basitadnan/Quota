@@ -330,6 +330,7 @@ mod tests {
             fx_pkr_per_usd: 300.0,
             auto_refresh_minutes: 10,
             default_range: "month".into(),
+            theme: "light".into(),
         };
         assert_eq!(save_settings_value(&paths, updated.clone()).unwrap(), updated);
         assert_eq!(get_settings(&paths), updated);

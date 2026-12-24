@@ -6,6 +6,7 @@ use serde::{Deserialize, Serialize};
 pub const DEFAULT_FX_PKR_PER_USD: f64 = 278.5;
 pub const DEFAULT_AUTO_REFRESH_MINUTES: u32 = 5;
 pub const DEFAULT_RANGE: &str = "all";
+pub const DEFAULT_THEME: &str = "dark";
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(default)]
@@ -13,6 +14,7 @@ pub struct Settings {
     pub fx_pkr_per_usd: f64,
     pub auto_refresh_minutes: u32,
     pub default_range: String,
+    pub theme: String,
 }
 
 impl Default for Settings {
@@ -21,6 +23,7 @@ impl Default for Settings {
             fx_pkr_per_usd: DEFAULT_FX_PKR_PER_USD,
             auto_refresh_minutes: DEFAULT_AUTO_REFRESH_MINUTES,
             default_range: DEFAULT_RANGE.to_string(),
+            theme: DEFAULT_THEME.to_string(),
         }
     }
 }
@@ -38,6 +41,9 @@ impl Settings {
         }
         if !matches!(self.default_range.as_str(), "today" | "month" | "all") {
             return Err("Default range must be today, month or all.".into());
+        }
+        if !matches!(self.theme.as_str(), "dark" | "light") {
+            return Err("Theme must be dark or light.".into());
         }
         Ok(())
     }
@@ -93,6 +99,7 @@ mod tests {
         assert_eq!(settings.fx_pkr_per_usd, 278.5);
         assert_eq!(settings.auto_refresh_minutes, 5);
         assert_eq!(settings.default_range, "all");
+        assert_eq!(settings.theme, "dark");
         assert!(settings.validate().is_ok());
         assert_eq!(load(Path::new("missing-settings-file.json")), settings);
     }
@@ -104,6 +111,7 @@ mod tests {
             fx_pkr_per_usd: 280.25,
             auto_refresh_minutes: 15,
             default_range: "month".to_string(),
+            theme: "light".to_string(),
         };
         let saved = save(&path, &settings).unwrap();
         assert_eq!(saved, settings);
@@ -113,6 +121,7 @@ mod tests {
             fx_pkr_per_usd: 281.0,
             auto_refresh_minutes: 0,
             default_range: "today".to_string(),
+            theme: "dark".to_string(),
         };
         save(&path, &updated).unwrap();
         assert_eq!(load(&path), updated);
@@ -126,6 +135,7 @@ mod tests {
             fx_pkr_per_usd: 0.0,
             auto_refresh_minutes: 0,
             default_range: "all".to_string(),
+            theme: "dark".to_string(),
         };
         assert!(save(&path, &invalid).is_err());
 
@@ -133,6 +143,7 @@ mod tests {
             fx_pkr_per_usd: 278.5,
             auto_refresh_minutes: 1441,
             default_range: "all".to_string(),
+            theme: "dark".to_string(),
         };
         assert!(save(&path, &invalid).is_err());
 
@@ -140,6 +151,15 @@ mod tests {
             fx_pkr_per_usd: 278.5,
             auto_refresh_minutes: 5,
             default_range: "week".to_string(),
+            theme: "dark".to_string(),
+        };
+        assert!(save(&path, &invalid).is_err());
+
+        let invalid = Settings {
+            fx_pkr_per_usd: 278.5,
+            auto_refresh_minutes: 5,
+            default_range: "all".to_string(),
+            theme: "neon".to_string(),
         };
         assert!(save(&path, &invalid).is_err());
 
