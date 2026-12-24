@@ -76,3 +76,45 @@
         banner(warnings.join(' · '), 'warn');
       } else {
         banner('');
+      }
+      return data;
+    } catch (error) {
+      banner('Could not load usage data: ' + (error && error.message ? error.message : String(error)), 'error');
+      toast('Load failed', 'error');
+      return null;
+    }
+  }
+
+  function browserData() {
+    if (window.TOKEN_USAGE) return Promise.resolve(window.TOKEN_USAGE);
+    return fetch('data.js')
+      .then(function (r) { if (!r.ok) throw new Error('data.js unavailable'); return r.text(); })
+      .then(function (text) {
+        const sandbox = { window: {} };
+        new Function('window', text)(sandbox.window);
+        return sandbox.window.TOKEN_USAGE;
+      });
+  }
+
+  function applySettingsToView() {
+    TU.setFx(Number(settings.fx_pkr_per_usd) || DEFAULTS.fx_pkr_per_usd);
+    TU.render();
+    const range = settings.default_range;
+    if (range === 'today' || range === 'month' || range === 'all') TU.selectRange(range);
+  }
+
+  function scheduleAutoRefresh() {
+    if (refreshTimer) window.clearInterval(refreshTimer);
+    const minutes = Number(settings.auto_refresh_minutes) || 0;
+    if (minutes > 0) {
+      refreshTimer = window.setInterval(function () { loadData(true); }, minutes * 60 * 1000);
+    }
+  }
+
+  function openSettings() {
+    const panel = $('#settings-panel');
+    if (!panel) return;
+    panel.hidden = !panel.hidden;
+    $('#fx-input').value = settings.fx_pkr_per_usd;
+    $('#refresh-input').value = settings.auto_refresh_minutes;
+    $('#range-input').value = settings.default_range;
