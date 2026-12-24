@@ -80,3 +80,20 @@ pub fn refresh_value(paths: &AppPaths) -> Result<(Value, RefreshStatus), String>
     Ok((value, status))
 }
 
+pub fn get_settings(paths: &AppPaths) -> settings::Settings {
+    settings::load(&paths.settings_path)
+}
+
+pub fn save_settings_value(paths: &AppPaths, value: settings::Settings) -> Result<settings::Settings, String> {
+    settings::save(&paths.settings_path, &value)
+}
+
+pub fn ensure_prices(paths: &AppPaths) -> Result<PathBuf, String> {
+    ingest::ensure_prices_file(paths).map_err(|error| error.to_string())
+}
+
+pub fn export_value(paths: &AppPaths, format: &str) -> Result<export::ExportResult, String> {
+    let snapshot = ingest::snapshot(paths, false).map_err(|error| error.to_string())?;
+    export::export(&paths.downloads_dir, format, &snapshot, chrono::Local::now())
+}
+
