@@ -281,9 +281,140 @@
     TU.setText('#models-count', D.models.length + ' families · variants merged · all time');
   }
 
+  function chartDays() {
+    const D = data();
+    const all = (D && D.daily ? D.daily.slice() : []).sort(function (a, b) {
+      return a.date.localeCompare(b.date);
+    });
+    const today = (D && D.meta && D.meta.today) || (D && D.today) || '';
+    if (state.range === 'month' && today) {
+      const month = today.slice(0, 7);
+      return all.filter(function (d) { return d.date.slice(0, 7) === month; });
+    }
+    if (state.range === 'today') return all.slice(-14);
+    return all;
+  }
+
+  function smoothPath(points) {
+    if (!points.length) return '';
+    if (points.length === 1) return 'M ' + points[0][0].toFixed(1) + ' ' + points[0][1].toFixed(1);
+    let d = 'M ' + points[0][0].toFixed(1) + ' ' + points[0][1].toFixed(1);
+    for (let i = 0; i < points.length - 1; i++) {
+      const p0 = points[Math.max(0, i - 1)];
+      const p1 = points[i];
+      const p2 = points[i + 1];
+      const p3 = points[Math.min(points.length - 1, i + 2)];
+      const c1x = p1[0] + (p2[0] - p0[0]) / 6;
+      const c1y = p1[1] + (p2[1] - p0[1]) / 6;
+      const c2x = p2[0] - (p3[0] - p1[0]) / 6;
+      const c2y = p2[1] - (p3[1] - p1[1]) / 6;
+      d += ' C ' + c1x.toFixed(1) + ' ' + c1y.toFixed(1) + ', ' +
+        c2x.toFixed(1) + ' ' + c2y.toFixed(1) + ', ' +
+        p2[0].toFixed(1) + ' ' + p2[1].toFixed(1);
+    }
+    return d;
+  }
+
+  function renderChart() {
+    const days = chartDays();
+    const svg = $('#chart-svg');
+    const tip = $('#chart-tip');
+    if (!svg || !days.length) {
+      if (svg) svg.innerHTML = '';
+      TU.setText('#chart-sub', 'No daily history yet');
+      TU.setText('#chart-peak-label', '');
+      TU.$('#chart-axis').innerHTML = '';
+      return;
+    }
+    const W = 1000, H = 220, top = 12, bottom = 8;
+    const max = Math.max.apply(null, days.map(function (d) { return Number(d.tokens) || 0; }).concat([1]));
+    const x = function (i) { return days.length === 1 ? W / 2 : (i / (days.length - 1)) * W; };
+    const y = function (v) { return H - bottom - (v / max) * (H - top - bottom); };
+    const wb = days.map(function (d, i) { return [x(i), y(Number(d.workbuddy) || 0)]; });
+    const total = days.map(function (d, i) { return [x(i), y(Number(d.tokens) || 0)]; });
+    const base = H - bottom;
+    const wbArea = smoothPath(wb) + ' L ' + x(days.length - 1).toFixed(1) + ' ' + base + ' L ' + x(0).toFixed(1) + ' ' + base + ' Z';
+    const totalArea = smoothPath(total) + ' L ' + x(days.length - 1).toFixed(1) + ' ' + base + ' L ' + x(0).toFixed(1) + ' ' + base + ' Z';
+
+    let peakIdx = 0;
+    days.forEach(function (d, i) { if (d.tokens > days[peakIdx].tokens) peakIdx = i; });
+    const peak = days[peakIdx];
+    TU.setText('#chart-sub', days.length + ' days · ' + approx(max) + ' tokens at peak');
+    TU.setText('#chart-peak-label', 'Peak ' + approx(peak.tokens) + ' · ' + TU.dateShort(peak.date));
+
+    const grid = [0.25, 0.5, 0.75].map(function (f) {
+      const gy = (top + (H - top - bottom) * f).toFixed(1);
+      return '<line x1="0" y1="' + gy + '" x2="' + W + '" y2="' + gy + '" stroke="rgba(255,255,255,0.06)" stroke-width="1"/>';
+    }).join('');
+
+    svg.innerHTML =
+      '<defs>' +
+        '<linearGradient id="cgTotal" x1="0" y1="0" x2="0" y2="1">' +
+          '<stop offset="0%" stop-color="#7aa7ff" stop-opacity="0.38"/>' +
+          '<stop offset="65%" stop-color="#6fd6b8" stop-opacity="0.09"/>' +
+          '<stop offset="100%" stop-color="#6fd6b8" stop-opacity="0"/>' +
+        '</linearGradient>' +
+        '<linearGradient id="cgWb" x1="0" y1="0" x2="0" y2="1">' +
+          '<stop offset="0%" stop-color="#6fd6b8" stop-opacity="0.34"/>' +
+          '<stop offset="100%" stop-color="#6fd6b8" stop-opacity="0"/>' +
+        '</linearGradient>' +
+        '<linearGradient id="cgLine" x1="0" y1="0" x2="1" y2="0">' +
+          '<stop offset="0%" stop-color="#6fd6b8"/>' +
+          '<stop offset="55%" stop-color="#7aa7ff"/>' +
+          '<stop offset="100%" stop-color="#b092ff"/>' +
+        '</linearGradient>' +
+      '</defs>' +
+      grid +
+      '<path d="' + totalArea + '" fill="url(#cgTotal)"/>' +
+      '<path d="' + wbArea + '" fill="url(#cgWb)"/>' +
+      '<path d="' + smoothPath(total) + '" fill="none" stroke="url(#cgLine)" stroke-width="2.4" vector-effect="non-scaling-stroke" stroke-linecap="round"/>' +
+      '<circle cx="' + x(peakIdx).toFixed(1) + '" cy="' + y(peak.tokens).toFixed(1) + '" r="9" fill="rgba(176,146,255,0.16)"/>' +
+      '<circle cx="' + x(peakIdx).toFixed(1) + '" cy="' + y(peak.tokens).toFixed(1) + '" r="3.5" fill="#b092ff" stroke="#0f0f0e" stroke-width="1.5"/>' +
+      '<line id="chart-cross" x1="0" y1="0" x2="0" y2="' + H + '" stroke="rgba(255,255,255,0.28)" stroke-width="1" stroke-dasharray="3 3" vector-effect="non-scaling-stroke" visibility="hidden"/>' +
+      '<circle id="chart-dot" cx="0" cy="0" r="4" fill="#f5f2ec" stroke="#0f0f0e" stroke-width="1.5" visibility="hidden"/>' +
+      '<rect id="chart-hit" x="0" y="0" width="' + W + '" height="' + H + '" fill="transparent"/>';
+
+    const labels = [days[0], days[Math.floor((days.length - 1) / 2)], days[days.length - 1]];
+    TU.$('#chart-axis').innerHTML = labels.map(function (d) {
+      return '<span>' + esc(d.date) + '</span>';
+    }).join('');
+
+    const hit = $('#chart-hit');
+    const cross = $('#chart-cross');
+    const dot = $('#chart-dot');
+    hit.addEventListener('mousemove', function (e) {
+      const rect = svg.getBoundingClientRect();
+      const ratio = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
+      const i = days.length === 1 ? 0 : Math.round(ratio * (days.length - 1));
+      const d = days[i];
+      const cx = x(i);
+      cross.setAttribute('x1', cx);
+      cross.setAttribute('x2', cx);
+      cross.setAttribute('visibility', 'visible');
+      dot.setAttribute('cx', cx);
+      dot.setAttribute('cy', y(d.tokens));
+      dot.setAttribute('visibility', 'visible');
+      tip.hidden = false;
+      tip.innerHTML =
+        '<div class="chart-tip-date">' + esc(TU.dateLong(d.date)) + '</div>' +
+        '<div class="chart-tip-total">' + TU.num(d.tokens) + ' <span>tokens</span></div>' +
+        '<div class="chart-tip-split"><span><i class="dot wb"></i>' + TU.num(d.workbuddy) + '</span>' +
+        '<span><i class="dot oc"></i>' + TU.num(d.opencode) + '</span>' +
+        '<span>' + TU.num(d.requests) + ' req</span></div>';
+      const left = Math.max(8, Math.min(rect.width - 190, ratio * rect.width - 90));
+      tip.style.left = left + 'px';
+    });
+    hit.addEventListener('mouseleave', function () {
+      cross.setAttribute('visibility', 'hidden');
+      dot.setAttribute('visibility', 'hidden');
+      tip.hidden = true;
+    });
+  }
+
   function renderRange() {
     renderTotal(state.range);
     renderApps(state.range);
+    renderChart();
   }
 
   function selectRange(key) {

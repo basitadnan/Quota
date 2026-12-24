@@ -10,6 +10,7 @@
 <link rel="stylesheet" href="dashboard.css">
 </head>
 <body>
+<div class="ambient" aria-hidden="true"><span class="glow-a"></span><span class="glow-b"></span><span class="glow-c"></span><span class="grain"></span></div>
 <div class="app">
   <header class="topbar">
     <div class="brand">
@@ -136,6 +137,25 @@
           </div>
         </div>
       </article>
+    </section>
+
+    <section class="panel chart-panel" aria-labelledby="chart-kicker">
+      <div class="panel-head">
+        <div class="chart-head-left">
+          <span class="kicker" id="chart-kicker">Usage rhythm</span>
+          <span class="chart-sub" id="chart-sub">Daily tokens over time</span>
+        </div>
+        <div class="chart-legend">
+          <span><i class="dot wb" aria-hidden="true"></i>WorkBuddy</span>
+          <span><i class="dot oc" aria-hidden="true"></i>OpenCode</span>
+          <span class="chip" id="chart-peak-label"></span>
+        </div>
+      </div>
+      <div class="chart-stage" id="chart-stage">
+        <svg id="chart-svg" viewBox="0 0 1000 220" preserveAspectRatio="none" role="img" aria-label="Daily token usage chart"></svg>
+        <div class="chart-tip" id="chart-tip" hidden></div>
+      </div>
+      <div class="chart-axis" id="chart-axis"></div>
     </section>
 
     <section class="grid-mid" aria-label="App and top-model breakdown">
