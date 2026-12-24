@@ -703,3 +703,25 @@ main > .chart-panel { animation-delay: 0.12s; }
   .ambient span, .panel { animation: none !important; }
   .model-row:hover, .cost-box:hover { transform: none; }
 }
+
+/* Refinements: coverage bar, chart stage, anatomy shares */
+.peak-cov { height: 4px; margin-top: 10px; border-radius: 99px; overflow: hidden; background: rgba(190,210,255,0.08); }
+.peak-cov span { display: block; height: 100%; border-radius: 99px; background: linear-gradient(90deg, var(--amber), #ffd79a); box-shadow: 0 0 12px rgba(245,188,106,0.55); transition: width 0.6s var(--ease); }
+.chart-stage { height: 200px; }
+.an-items em { font-style: normal; color: var(--dim); margin-left: 4px; font-size: 7.5px; }
+.an-items span { gap: 5px; }
+.an-items b { color: #e8ecfa; }
+
+/* Legibility + hero spotlight polish */
+.total-panel { position: relative; }
+.total-panel::after {
+  content: ""; position: absolute; left: -6%; top: -40%; width: 520px; height: 320px; pointer-events: none;
+  background: radial-gradient(closest-side, rgba(126,168,255,0.16), transparent 72%);
+  filter: blur(10px);
+}
+.total-panel > * { position: relative; z-index: 1; }
+.kicker { font-size: 10px; }
+.fact span, .peak-price span, .an-items em { font-size: 8.5px; }
+.fact b { font-size: 14px; }
+.cost-head { font-size: 8.5px; }
+.approx { font-size: 13px; }

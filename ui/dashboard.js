@@ -141,7 +141,8 @@
     }).join('');
     TU.$('#anatomy-legend').innerHTML =
       '<div class="an-items">' + parts.map(function (x) {
-        return '<span title="' + TU.num(x.v) + ' tokens"><i style="background:' + x.p.color + '"></i>' + x.p.label + ' <b>' + approx(x.v) + '</b></span>';
+        const share = t.tokens ? (x.v / t.tokens * 100).toFixed(1) + '%' : '0%';
+        return '<span title="' + TU.num(x.v) + ' tokens · ' + share + '"><i style="background:' + x.p.color + '"></i>' + x.p.label + ' <b>' + approx(x.v) + '</b><em>' + share + '</em></span>';
       }).join('') + '</div><span class="cache-hit">Cache hit <b>' + cacheHit(t) + '</b></span>';
   }
 
@@ -172,8 +173,9 @@
 
   function renderPeak() {
     const p = data().peak;
+    const panel = TU.$('#peak-panel');
     if (!p) {
-      TU.$('#peak-panel').classList.add('is-empty');
+      if (panel) panel.classList.add('is-empty');
       TU.setText('#peak-day', '—');
       TU.setText('#peak-month', 'No usage yet');
       TU.setText('#peak-weekday', '');
@@ -186,7 +188,7 @@
       TU.setText('#peak-cost-note', '');
       return;
     }
-    TU.$('#peak-panel').classList.remove('is-empty');
+    if (panel) panel.classList.remove('is-empty');
     const parts = p.date.split('-').map(Number);
     const date = new Date(Date.UTC(parts[0], parts[1] - 1, parts[2]));
     const info = TU.costInfo(p);
@@ -197,25 +199,36 @@
     TU.setText('#peak-req', TU.num(p.requests));
     TU.setText('#peak-tokens', TU.num(p.tokens));
     TU.setText('#peak-compact', '≈ ' + approx(p.tokens));
-    TU.$('#peak-price-usd').textContent = info.kind === 'free' ? 'Free' : info.label;
-    TU.$('#peak-price-usd').className = info.kind;
-    TU.$('#peak-price-pkr').textContent = pkrRaw(p, info);
-    TU.$('#peak-price-pkr').className = info.kind;
-    TU.$('#peak-coverage').textContent = Number(p.coverage || 0).toFixed(1) + '%';
+    const usdEl = TU.$('#peak-price-usd');
+    if (usdEl) {
+      usdEl.textContent = info.kind === 'free' ? 'Free' : info.label;
+      usdEl.className = info.kind;
+    }
+    const pkrEl = TU.$('#peak-price-pkr');
+    if (pkrEl) {
+      pkrEl.textContent = pkrRaw(p, info);
+      pkrEl.className = info.kind;
+    }
+    TU.setText('#peak-coverage', Number(p.coverage || 0).toFixed(1) + '%');
     const cov = Number(p.coverage || 0);
+    const covBar = TU.$('#peak-cov-bar');
+    if (covBar) covBar.style.width = Math.max(0, Math.min(100, cov)).toFixed(1) + '%';
     let note;
     if (info.kind === 'free') note = 'All variants are configured at zero — cost is Free in USD and PKR.';
     else if (info.kind === 'known') note = 'Complete rates configured — USD and PKR convert at FX ' + fx().toFixed(1) + '.';
     else if (info.partial) note = cov.toFixed(1) + '% rated (free only) · ' + (100 - cov).toFixed(1) + '% unpriced — USD/PKR cost Unknown.';
     else note = 'No configured rates cover this day — USD/PKR cost Unknown.';
-    TU.$('#peak-cost-note').textContent = note;
-    TU.$('#peak-price').title = info.aria;
+    TU.setText('#peak-cost-note', note);
+    const price = TU.$('#peak-price');
+    if (price) price.title = info.aria;
     const wbShare = p.tokens ? p.workbuddy / p.tokens * 100 : 0;
     const ocShare = p.tokens ? p.opencode / p.tokens * 100 : 0;
-    TU.$('#peak-wb-bar').style.width = wbShare.toFixed(1) + '%';
-    TU.$('#peak-oc-bar').style.width = ocShare.toFixed(1) + '%';
-    TU.$('#peak-wb').textContent = TU.num(p.workbuddy) + ' · ' + wbShare.toFixed(1) + '%';
-    TU.$('#peak-oc').textContent = TU.num(p.opencode) + ' · ' + ocShare.toFixed(1) + '%';
+    const wbBar = TU.$('#peak-wb-bar');
+    const ocBar = TU.$('#peak-oc-bar');
+    if (wbBar) wbBar.style.width = wbShare.toFixed(1) + '%';
+    if (ocBar) ocBar.style.width = ocShare.toFixed(1) + '%';
+    TU.setText('#peak-wb', TU.num(p.workbuddy) + ' · ' + wbShare.toFixed(1) + '%');
+    TU.setText('#peak-oc', TU.num(p.opencode) + ' · ' + ocShare.toFixed(1) + '%');
   }
 
   function renderTopModel() {
@@ -326,7 +339,7 @@
       TU.$('#chart-axis').innerHTML = '';
       return;
     }
-    const W = 1000, H = 220, top = 12, bottom = 8;
+    const W = 1000, H = 200, top = 10, bottom = 6;
     const max = Math.max.apply(null, days.map(function (d) { return Number(d.tokens) || 0; }).concat([1]));
     const x = function (i) { return days.length === 1 ? W / 2 : (i / (days.length - 1)) * W; };
     const y = function (v) { return H - bottom - (v / max) * (H - top - bottom); };
@@ -344,39 +357,48 @@
 
     const grid = [0.25, 0.5, 0.75].map(function (f) {
       const gy = (top + (H - top - bottom) * f).toFixed(1);
-      return '<line x1="0" y1="' + gy + '" x2="' + W + '" y2="' + gy + '" stroke="rgba(255,255,255,0.06)" stroke-width="1"/>';
+      return '<line x1="0" y1="' + gy + '" x2="' + W + '" y2="' + gy + '" stroke="rgba(190,210,255,0.07)" stroke-width="1" vector-effect="non-scaling-stroke"/>';
+    }).join('');
+
+    const ticks = [0, Math.floor((days.length - 1) / 2), days.length - 1];
+    const vgrid = ticks.map(function (i) {
+      return '<line x1="' + x(i).toFixed(1) + '" y1="0" x2="' + x(i).toFixed(1) + '" y2="' + H + '" stroke="rgba(190,210,255,0.05)" stroke-width="1" vector-effect="non-scaling-stroke"/>';
     }).join('');
 
     svg.innerHTML =
       '<defs>' +
         '<linearGradient id="cgTotal" x1="0" y1="0" x2="0" y2="1">' +
-          '<stop offset="0%" stop-color="#7aa7ff" stop-opacity="0.38"/>' +
-          '<stop offset="65%" stop-color="#6fd6b8" stop-opacity="0.09"/>' +
-          '<stop offset="100%" stop-color="#6fd6b8" stop-opacity="0"/>' +
+          '<stop offset="0%" stop-color="#7ea8ff" stop-opacity="0.46"/>' +
+          '<stop offset="60%" stop-color="#6ee7c4" stop-opacity="0.1"/>' +
+          '<stop offset="100%" stop-color="#6ee7c4" stop-opacity="0"/>' +
         '</linearGradient>' +
         '<linearGradient id="cgWb" x1="0" y1="0" x2="0" y2="1">' +
-          '<stop offset="0%" stop-color="#6fd6b8" stop-opacity="0.34"/>' +
-          '<stop offset="100%" stop-color="#6fd6b8" stop-opacity="0"/>' +
+          '<stop offset="0%" stop-color="#6ee7c4" stop-opacity="0.42"/>' +
+          '<stop offset="100%" stop-color="#6ee7c4" stop-opacity="0.02"/>' +
         '</linearGradient>' +
         '<linearGradient id="cgLine" x1="0" y1="0" x2="1" y2="0">' +
-          '<stop offset="0%" stop-color="#6fd6b8"/>' +
-          '<stop offset="55%" stop-color="#7aa7ff"/>' +
-          '<stop offset="100%" stop-color="#b092ff"/>' +
+          '<stop offset="0%" stop-color="#6ee7c4"/>' +
+          '<stop offset="52%" stop-color="#7ea8ff"/>' +
+          '<stop offset="100%" stop-color="#b89bff"/>' +
         '</linearGradient>' +
+        '<filter id="cgGlow" x="-20%" y="-40%" width="140%" height="180%">' +
+          '<feGaussianBlur stdDeviation="6"/>' +
+        '</filter>' +
       '</defs>' +
-      grid +
+      grid + vgrid +
       '<path d="' + totalArea + '" fill="url(#cgTotal)"/>' +
       '<path d="' + wbArea + '" fill="url(#cgWb)"/>' +
+      '<path d="' + smoothPath(total) + '" fill="none" stroke="url(#cgLine)" stroke-width="7" opacity="0.22" filter="url(#cgGlow)" vector-effect="non-scaling-stroke" stroke-linecap="round"/>' +
+      '<path d="' + smoothPath(wb) + '" fill="none" stroke="rgba(110,231,196,0.55)" stroke-width="1.2" vector-effect="non-scaling-stroke" stroke-linecap="round"/>' +
       '<path d="' + smoothPath(total) + '" fill="none" stroke="url(#cgLine)" stroke-width="2.4" vector-effect="non-scaling-stroke" stroke-linecap="round"/>' +
-      '<circle cx="' + x(peakIdx).toFixed(1) + '" cy="' + y(peak.tokens).toFixed(1) + '" r="9" fill="rgba(176,146,255,0.16)"/>' +
-      '<circle cx="' + x(peakIdx).toFixed(1) + '" cy="' + y(peak.tokens).toFixed(1) + '" r="3.5" fill="#b092ff" stroke="#0f0f0e" stroke-width="1.5"/>' +
-      '<line id="chart-cross" x1="0" y1="0" x2="0" y2="' + H + '" stroke="rgba(255,255,255,0.28)" stroke-width="1" stroke-dasharray="3 3" vector-effect="non-scaling-stroke" visibility="hidden"/>' +
-      '<circle id="chart-dot" cx="0" cy="0" r="4" fill="#f5f2ec" stroke="#0f0f0e" stroke-width="1.5" visibility="hidden"/>' +
+      '<circle cx="' + x(peakIdx).toFixed(1) + '" cy="' + y(peak.tokens).toFixed(1) + '" r="10" fill="rgba(184,155,255,0.18)"/>' +
+      '<circle cx="' + x(peakIdx).toFixed(1) + '" cy="' + y(peak.tokens).toFixed(1) + '" r="3.5" fill="#b89bff" stroke="#07080c" stroke-width="1.5"/>' +
+      '<line id="chart-cross" x1="0" y1="0" x2="0" y2="' + H + '" stroke="rgba(255,255,255,0.32)" stroke-width="1" stroke-dasharray="3 3" vector-effect="non-scaling-stroke" visibility="hidden"/>' +
+      '<circle id="chart-dot" cx="0" cy="0" r="4.5" fill="#f7f8fc" stroke="#07080c" stroke-width="1.5" visibility="hidden"/>' +
       '<rect id="chart-hit" x="0" y="0" width="' + W + '" height="' + H + '" fill="transparent"/>';
 
-    const labels = [days[0], days[Math.floor((days.length - 1) / 2)], days[days.length - 1]];
-    TU.$('#chart-axis').innerHTML = labels.map(function (d) {
-      return '<span>' + esc(d.date) + '</span>';
+    TU.$('#chart-axis').innerHTML = ticks.map(function (i) {
+      return '<span>' + esc(TU.dateMedium(days[i].date)) + '</span>';
     }).join('');
 
     const hit = $('#chart-hit');
