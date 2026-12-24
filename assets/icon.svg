@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#242321"/>
+      <stop offset="0.55" stop-color="#171614"/>
+      <stop offset="1" stop-color="#0d0c0b"/>
+    </linearGradient>
+    <linearGradient id="bar" x1="0" y1="1" x2="1" y2="0">
+      <stop offset="0" stop-color="#7aa7ff"/>
+      <stop offset="0.55" stop-color="#6fd6b8"/>
+      <stop offset="1" stop-color="#b092ff"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="0.75" cy="0.18" r="0.7">
+      <stop offset="0" stop-color="#7aa7ff" stop-opacity="0.22"/>
+      <stop offset="1" stop-color="#7aa7ff" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="1024" height="1024" rx="232" fill="url(#bg)"/>
+  <rect width="1024" height="1024" rx="232" fill="url(#glow)"/>
+  <rect x="26" y="26" width="972" height="972" rx="210" fill="none" stroke="#ffffff" stroke-opacity="0.10" stroke-width="10"/>
+  <g fill="url(#bar)">
+    <rect x="282" y="742" width="86" height="96" rx="28"/>
+    <rect x="396" y="654" width="86" height="184" rx="28" opacity="0.9"/>
+    <rect x="510" y="548" width="86" height="290" rx="28" opacity="0.8"/>
+    <rect x="624" y="420" width="86" height="418" rx="28" opacity="0.7"/>
+  </g>
+  <path d="M690 156H334v94l184 226-184 228v102h376v-98H478l138-172-138-186h212z" fill="#f5f2ec"/>
+</svg>
