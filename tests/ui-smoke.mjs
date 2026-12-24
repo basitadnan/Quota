@@ -112,6 +112,9 @@ assert.equal(getEl('#total-exact').textContent, '2,805,196,236');
 assert.equal(getEl('#fx-value').textContent, '278.5');
 assert.ok(!String(getEl('#cost-usd').textContent).includes('$0.0000'), 'never show a fake $0');
 assert.ok(getEl('#model-list').innerHTML.includes('DeepSeek V4.1 Flash'));
+assert.ok(getEl('#chart-svg').innerHTML.includes('<path'), 'chart must render an area path');
+assert.ok(getEl('#chart-svg').innerHTML.includes('url(#cgLine)'), 'chart must render the gradient line');
+assert.ok(getEl('#chart-axis').innerHTML.includes('2026-'), 'chart axis must show dates');
 
 // 5. Explorer search and sort.
 sandbox.TU.explorerState.query = 'deepseek';
