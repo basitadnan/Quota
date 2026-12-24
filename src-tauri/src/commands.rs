@@ -97,3 +97,67 @@ pub fn export_value(paths: &AppPaths, format: &str) -> Result<export::ExportResu
     export::export(&paths.downloads_dir, format, &snapshot, chrono::Local::now())
 }
 
+pub fn diagnostics_value(paths: &AppPaths) -> Diagnostics {
+    let snapshot = ingest::snapshot(paths, false);
+    let (warnings, scanned) = match snapshot {
+        Ok(value) => (value.meta.warnings, value.meta.scanned),
+        Err(error) => (vec![format!("Snapshot failed: {error}")], ScanInfo::default()),
+    };
+    Diagnostics {
+        version: env!("CARGO_PKG_VERSION").to_string(),
+        database_path: display(&paths.database_path),
+        database_exists: paths.database_path.is_file(),
+        prices_path: display(&paths.prices_path),
+        prices_exists: paths.prices_path.is_file(),
+        settings_path: display(&paths.settings_path),
+        settings_exists: paths.settings_path.is_file(),
+        opencode_path: display(&paths.opencode_path),
+        opencode_exists: paths.opencode_path.is_file(),
+        workbuddy_roots: paths.workbuddy_roots.iter().map(|p| display(p)).collect(),
+        downloads_dir: display(&paths.downloads_dir),
+        settings: get_settings(paths),
+        warnings,
+        scanned,
+    }
+}
+
+fn display(path: &Path) -> String {
+    path.display().to_string()
+}
+
+#[cfg(windows)]
+fn reveal_in_explorer(path: &Path) -> Result<(), String> {
+    if !path.exists() {
+        return Err(format!("{} does not exist", path.display()));
+    }
+    std::process::Command::new("explorer.exe")
+        .arg("/select,")
+        .arg(path)
+        .spawn()
+        .map(|_| ())
+        .map_err(|error| format!("Could not open Explorer: {error}"))
+}
+
+#[cfg(not(windows))]
+fn reveal_in_explorer(_path: &Path) -> Result<(), String> {
+    Err("Revealing files is Windows only".into())
+}
+
+#[cfg(windows)]
+fn open_with_default_app(path: &Path) -> Result<(), String> {
+    if !path.is_file() {
+        return Err(format!("{} does not exist", path.display()));
+    }
+    std::process::Command::new("cmd.exe")
+        .args(["/C", "start", ""])
+        .arg(path)
+        .spawn()
+        .map(|_| ())
+        .map_err(|error| format!("Could not open file: {error}"))
+}
+
+#[cfg(not(windows))]
+fn open_with_default_app(_path: &Path) -> Result<(), String> {
+    Err("Opening files is Windows only".into())
+}
+
