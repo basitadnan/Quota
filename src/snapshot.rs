@@ -665,4 +665,100 @@ mod tests {
         assert_eq!(filtered.periods.all.total.requests, 3);
         assert_eq!(filtered.models.len(), 2);
     }
+
+    #[test]
+    fn classifies_free_known_partial_and_unknown_costs() {
+        let day = local_date(2026, 12, 24);
+        let prices = PriceBook::from_toml(
+            r#"[rates."wb/free"]
+input = 0.0
+cache_read = 0.0
+cache_write = 0.0
+output = 0.0
+
+[rates."wb/paid"]
+input = 1.0
+cache_read = 0.0
+output = 2.0
+"#,
+        )
+        .unwrap();
+        let today = day.date_naive();
+        let events = vec![
+            event(
+                "workbuddy",
+                "free",
+                day,
+                "free-model",
+                "Free Model",
+                "wb/free",
+                1_000,
+                0,
+                0,
+                0,
+            ),
+            event(
+                "workbuddy",
+                "paid",
+                day,
+                "paid-model",
+                "Paid Model",
+                "wb/paid",
+                1_000_000,
+                0,
+                500_000,
+                0,
+            ),
+            event(
+                "workbuddy",
+                "unpriced",
+                day,
+                "paid-model",
+                "Paid Model",
+                "wb/unpriced",
+                1_000_000,
+                0,
+                0,
+                0,
+            ),
+        ];
+
+        let snapshot = build(&events, &prices, today, &BuildInfo::default());
+        assert_eq!(snapshot.periods.all.total.cost_state, "partial");
+        assert_eq!(snapshot.periods.all.total.known_cost, 2.0);
+        // 1,501,000 rated tokens (free + paid) / 2,501,000 total = 60.0%.
+        assert_eq!(snapshot.periods.all.total.coverage, 60.0);
+
+        let free = snapshot
+            .variants
+            .iter()
+            .find(|variant| variant.variant_key == "wb/free")
+            .unwrap();
+        assert_eq!(free.metric.cost_state, "free");
+        assert_eq!(free.metric.coverage, 100.0);
+        assert!(free.free_rule);
+
+        let paid = snapshot
+            .variants
+            .iter()
+            .find(|variant| variant.variant_key == "wb/paid")
+            .unwrap();
+        assert_eq!(paid.metric.cost_state, "known");
+        assert_eq!(paid.metric.known_cost, 2.0);
+        assert_eq!(paid.rates.get("input"), Some(&1.0));
+
+        let unpriced = snapshot
+            .variants
+            .iter()
+            .find(|variant| variant.variant_key == "wb/unpriced")
+            .unwrap();
+        assert_eq!(unpriced.metric.cost_state, "unknown");
+        assert_eq!(unpriced.metric.coverage, 0.0);
+        assert!(!unpriced.free_rule);
+
+        let only_free = build(&events[..1], &prices, today, &BuildInfo::default());
+        assert_eq!(only_free.periods.all.total.cost_state, "free");
+        let only_unknown = build(&events[2..], &prices, today, &BuildInfo::default());
+        assert_eq!(only_unknown.periods.all.total.cost_state, "unknown");
+    }
 }
