@@ -12,6 +12,10 @@ pub fn run() {
 
     tauri::Builder::default()
         .manage(state)
+        .setup(|app| {
+            tray::install(app)?;
+            Ok(())
+        })
         .invoke_handler(tauri::generate_handler![
             commands::load_snapshot,
             commands::refresh_data,
