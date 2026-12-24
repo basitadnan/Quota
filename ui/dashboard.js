@@ -5,10 +5,10 @@
   const $ = TU.$;
   const pkrFmt = new Intl.NumberFormat('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
   const ANATOMY = [
-    { key: 'new_input', label: 'New input', color: 'var(--blue)' },
-    { key: 'cache_read', label: 'Cache read', color: 'var(--mint)' },
-    { key: 'output', label: 'Output', color: 'var(--coral)' },
-    { key: 'reasoning', label: 'Reasoning', color: 'var(--violet)' }
+    { key: 'new_input', label: 'New input', color: 'var(--accent-3)' },
+    { key: 'cache_read', label: 'Cache read', color: 'var(--accent-2)' },
+    { key: 'output', label: 'Output', color: 'var(--accent)' },
+    { key: 'reasoning', label: 'Reasoning', color: 'var(--gold)' }
   ];
   const state = { range: 'all', fx: 278.5 };
 
@@ -357,44 +357,44 @@
 
     const grid = [0.25, 0.5, 0.75].map(function (f) {
       const gy = (top + (H - top - bottom) * f).toFixed(1);
-      return '<line x1="0" y1="' + gy + '" x2="' + W + '" y2="' + gy + '" stroke="rgba(190,210,255,0.07)" stroke-width="1" vector-effect="non-scaling-stroke"/>';
+      return '<line x1="0" y1="' + gy + '" x2="' + W + '" y2="' + gy + '" stroke="rgba(22,21,15,0.10)" stroke-width="1" vector-effect="non-scaling-stroke"/>';
     }).join('');
 
     const ticks = [0, Math.floor((days.length - 1) / 2), days.length - 1];
     const vgrid = ticks.map(function (i) {
-      return '<line x1="' + x(i).toFixed(1) + '" y1="0" x2="' + x(i).toFixed(1) + '" y2="' + H + '" stroke="rgba(190,210,255,0.05)" stroke-width="1" vector-effect="non-scaling-stroke"/>';
+      return '<line x1="' + x(i).toFixed(1) + '" y1="0" x2="' + x(i).toFixed(1) + '" y2="' + H + '" stroke="rgba(22,21,15,0.06)" stroke-width="1" vector-effect="non-scaling-stroke"/>';
     }).join('');
 
     svg.innerHTML =
       '<defs>' +
         '<linearGradient id="cgTotal" x1="0" y1="0" x2="0" y2="1">' +
-          '<stop offset="0%" stop-color="#7ea8ff" stop-opacity="0.46"/>' +
-          '<stop offset="60%" stop-color="#6ee7c4" stop-opacity="0.1"/>' +
-          '<stop offset="100%" stop-color="#6ee7c4" stop-opacity="0"/>' +
+          '<stop offset="0%" stop-color="#cf4523" stop-opacity="0.2"/>' +
+          '<stop offset="70%" stop-color="#cf4523" stop-opacity="0.04"/>' +
+          '<stop offset="100%" stop-color="#cf4523" stop-opacity="0"/>' +
         '</linearGradient>' +
         '<linearGradient id="cgWb" x1="0" y1="0" x2="0" y2="1">' +
-          '<stop offset="0%" stop-color="#6ee7c4" stop-opacity="0.42"/>' +
-          '<stop offset="100%" stop-color="#6ee7c4" stop-opacity="0.02"/>' +
+          '<stop offset="0%" stop-color="#1d6b57" stop-opacity="0.26"/>' +
+          '<stop offset="100%" stop-color="#1d6b57" stop-opacity="0.02"/>' +
         '</linearGradient>' +
         '<linearGradient id="cgLine" x1="0" y1="0" x2="1" y2="0">' +
-          '<stop offset="0%" stop-color="#6ee7c4"/>' +
-          '<stop offset="52%" stop-color="#7ea8ff"/>' +
-          '<stop offset="100%" stop-color="#b89bff"/>' +
+          '<stop offset="0%" stop-color="#1d6b57"/>' +
+          '<stop offset="55%" stop-color="#16150f"/>' +
+          '<stop offset="100%" stop-color="#cf4523"/>' +
         '</linearGradient>' +
         '<filter id="cgGlow" x="-20%" y="-40%" width="140%" height="180%">' +
-          '<feGaussianBlur stdDeviation="6"/>' +
+          '<feGaussianBlur stdDeviation="5"/>' +
         '</filter>' +
       '</defs>' +
       grid + vgrid +
       '<path d="' + totalArea + '" fill="url(#cgTotal)"/>' +
       '<path d="' + wbArea + '" fill="url(#cgWb)"/>' +
-      '<path d="' + smoothPath(total) + '" fill="none" stroke="url(#cgLine)" stroke-width="7" opacity="0.22" filter="url(#cgGlow)" vector-effect="non-scaling-stroke" stroke-linecap="round"/>' +
-      '<path d="' + smoothPath(wb) + '" fill="none" stroke="rgba(110,231,196,0.55)" stroke-width="1.2" vector-effect="non-scaling-stroke" stroke-linecap="round"/>' +
-      '<path d="' + smoothPath(total) + '" fill="none" stroke="url(#cgLine)" stroke-width="2.4" vector-effect="non-scaling-stroke" stroke-linecap="round"/>' +
-      '<circle cx="' + x(peakIdx).toFixed(1) + '" cy="' + y(peak.tokens).toFixed(1) + '" r="10" fill="rgba(184,155,255,0.18)"/>' +
-      '<circle cx="' + x(peakIdx).toFixed(1) + '" cy="' + y(peak.tokens).toFixed(1) + '" r="3.5" fill="#b89bff" stroke="#07080c" stroke-width="1.5"/>' +
-      '<line id="chart-cross" x1="0" y1="0" x2="0" y2="' + H + '" stroke="rgba(255,255,255,0.32)" stroke-width="1" stroke-dasharray="3 3" vector-effect="non-scaling-stroke" visibility="hidden"/>' +
-      '<circle id="chart-dot" cx="0" cy="0" r="4.5" fill="#f7f8fc" stroke="#07080c" stroke-width="1.5" visibility="hidden"/>' +
+      '<path d="' + smoothPath(total) + '" fill="none" stroke="url(#cgLine)" stroke-width="6" opacity="0.14" filter="url(#cgGlow)" vector-effect="non-scaling-stroke" stroke-linecap="round"/>' +
+      '<path d="' + smoothPath(wb) + '" fill="none" stroke="rgba(29,107,87,0.45)" stroke-width="1.1" vector-effect="non-scaling-stroke" stroke-linecap="round"/>' +
+      '<path d="' + smoothPath(total) + '" fill="none" stroke="url(#cgLine)" stroke-width="2.2" vector-effect="non-scaling-stroke" stroke-linecap="round"/>' +
+      '<circle cx="' + x(peakIdx).toFixed(1) + '" cy="' + y(peak.tokens).toFixed(1) + '" r="10" fill="rgba(207,69,35,0.14)"/>' +
+      '<circle cx="' + x(peakIdx).toFixed(1) + '" cy="' + y(peak.tokens).toFixed(1) + '" r="3.5" fill="#cf4523" stroke="#f5f1e7" stroke-width="1.5"/>' +
+      '<line id="chart-cross" x1="0" y1="0" x2="0" y2="' + H + '" stroke="rgba(22,21,15,0.4)" stroke-width="1" stroke-dasharray="3 3" vector-effect="non-scaling-stroke" visibility="hidden"/>' +
+      '<circle id="chart-dot" cx="0" cy="0" r="4.5" fill="#16150f" stroke="#f5f1e7" stroke-width="1.5" visibility="hidden"/>' +
       '<rect id="chart-hit" x="0" y="0" width="' + W + '" height="' + H + '" fill="transparent"/>';
 
     TU.$('#chart-axis').innerHTML = ticks.map(function (i) {
