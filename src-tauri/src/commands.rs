@@ -335,6 +335,7 @@ mod tests {
             auto_refresh_minutes: 10,
             default_range: "month".into(),
             theme: "light".into(),
+            widget_visible: false,
         };
         assert_eq!(save_settings_value(&paths, updated.clone()).unwrap(), updated);
         assert_eq!(get_settings(&paths), updated);

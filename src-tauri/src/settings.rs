@@ -7,6 +7,7 @@ pub const DEFAULT_FX_PKR_PER_USD: f64 = 278.5;
 pub const DEFAULT_AUTO_REFRESH_MINUTES: u32 = 5;
 pub const DEFAULT_RANGE: &str = "all";
 pub const DEFAULT_THEME: &str = "dark";
+pub const DEFAULT_WIDGET_VISIBLE: bool = true;
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(default)]
@@ -15,6 +16,7 @@ pub struct Settings {
     pub auto_refresh_minutes: u32,
     pub default_range: String,
     pub theme: String,
+    pub widget_visible: bool,
 }
 
 impl Default for Settings {
@@ -24,6 +26,7 @@ impl Default for Settings {
             auto_refresh_minutes: DEFAULT_AUTO_REFRESH_MINUTES,
             default_range: DEFAULT_RANGE.to_string(),
             theme: DEFAULT_THEME.to_string(),
+            widget_visible: DEFAULT_WIDGET_VISIBLE,
         }
     }
 }
@@ -100,6 +103,7 @@ mod tests {
         assert_eq!(settings.auto_refresh_minutes, 5);
         assert_eq!(settings.default_range, "all");
         assert_eq!(settings.theme, "dark");
+        assert!(settings.widget_visible);
         assert!(settings.validate().is_ok());
         assert_eq!(load(Path::new("missing-settings-file.json")), settings);
     }
@@ -112,6 +116,7 @@ mod tests {
             auto_refresh_minutes: 15,
             default_range: "month".to_string(),
             theme: "light".to_string(),
+            widget_visible: true,
         };
         let saved = save(&path, &settings).unwrap();
         assert_eq!(saved, settings);
@@ -122,9 +127,25 @@ mod tests {
             auto_refresh_minutes: 0,
             default_range: "today".to_string(),
             theme: "dark".to_string(),
+            widget_visible: false,
         };
         save(&path, &updated).unwrap();
         assert_eq!(load(&path), updated);
+        let _ = fs::remove_dir_all(path.parent().unwrap());
+    }
+
+    #[test]
+    fn legacy_settings_without_widget_flag_default_to_visible() {
+        let path = temp_file("legacy");
+        fs::create_dir_all(path.parent().unwrap()).unwrap();
+        fs::write(
+            &path,
+            r#"{"fx_pkr_per_usd":278.5,"auto_refresh_minutes":5,"default_range":"all","theme":"dark"}"#,
+        )
+        .unwrap();
+        let loaded = load(&path);
+        assert!(loaded.widget_visible);
+        assert_eq!(loaded.fx_pkr_per_usd, 278.5);
         let _ = fs::remove_dir_all(path.parent().unwrap());
     }
 
@@ -136,6 +157,7 @@ mod tests {
             auto_refresh_minutes: 0,
             default_range: "all".to_string(),
             theme: "dark".to_string(),
+            widget_visible: true,
         };
         assert!(save(&path, &invalid).is_err());
 
@@ -144,6 +166,7 @@ mod tests {
             auto_refresh_minutes: 1441,
             default_range: "all".to_string(),
             theme: "dark".to_string(),
+            widget_visible: true,
         };
         assert!(save(&path, &invalid).is_err());
 
@@ -152,6 +175,7 @@ mod tests {
             auto_refresh_minutes: 5,
             default_range: "week".to_string(),
             theme: "dark".to_string(),
+            widget_visible: true,
         };
         assert!(save(&path, &invalid).is_err());
 
@@ -160,6 +184,7 @@ mod tests {
             auto_refresh_minutes: 5,
             default_range: "all".to_string(),
             theme: "neon".to_string(),
+            widget_visible: true,
         };
         assert!(save(&path, &invalid).is_err());
 
