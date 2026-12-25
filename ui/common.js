@@ -175,6 +175,25 @@
     $$(sel, root).forEach(function (el) { el.textContent = value; });
   }
 
+  /** Rust snapshots nest Metric under `metric`; rows are flattened for views. */
+  function flattenMetric(obj) {
+    if (!obj || typeof obj !== 'object') return obj;
+    const out = {};
+    Object.keys(obj).forEach(function (key) {
+      const value = obj[key];
+      if (key === 'metric' && value && typeof value === 'object') {
+        Object.assign(out, flattenMetric(value));
+      } else if (Array.isArray(value)) {
+        out[key] = value.map(flattenMetric);
+      } else if (value && typeof value === 'object') {
+        out[key] = flattenMetric(value);
+      } else {
+        out[key] = value;
+      }
+    });
+    return out;
+  }
+
   window.TU = {
     get data() { return window.TOKEN_USAGE; },
     num: num,
@@ -188,6 +207,7 @@
     monthlySeries: monthlySeries,
     dailySeries: dailySeries,
     escapeHtml: escapeHtml,
+    flattenMetric: flattenMetric,
     $: $,
     $$: $$,
     setText: setText,

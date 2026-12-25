@@ -530,6 +530,8 @@ html[data-theme="light"] .settings-backdrop { background: rgba(15, 23, 42, 0.28)
   font-family: var(--sans); font-size: 12px; text-transform: none; letter-spacing: 0;
 }
 .settings-body input:focus, .settings-body select:focus { outline: 0; border-color: var(--accent); box-shadow: 0 0 0 3px rgba(124, 156, 255, 0.16); }
+.settings-body .check-row { display: flex; align-items: center; gap: 9px; }
+.settings-body .check-row input { width: auto; margin: 0; padding: 0; accent-color: var(--accent); }
 .settings-body h3 { margin: 20px 0 10px; font-family: var(--mono); font-size: 8.5px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); }
 .settings-body hr { border: 0; border-top: 1px solid var(--border); margin: 20px 0 0; }
 .settings-actions { display: flex; flex-wrap: wrap; gap: 8px; }

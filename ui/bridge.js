@@ -4,7 +4,7 @@
 
   const TU = window.TU;
   const $ = TU.$;
-  const DEFAULTS = { fx_pkr_per_usd: 278.5, auto_refresh_minutes: 5, default_range: 'all', theme: 'dark' };
+  const DEFAULTS = { fx_pkr_per_usd: 278.5, auto_refresh_minutes: 5, default_range: 'all', theme: 'dark', widget_visible: true };
 
   let settings = Object.assign({}, DEFAULTS);
   let inTauri = false;
@@ -12,25 +12,6 @@
   function invoke(name, args) {
     if (!inTauri) return Promise.reject(new Error('Not running in Tauri'));
     return window.__TAURI__.core.invoke(name, args || {});
-  }
-
-  /** Rust snapshots nest Metric under `metric`; the dashboard expects flattened rows. */
-  function flattenMetric(obj) {
-    if (!obj || typeof obj !== 'object') return obj;
-    const out = {};
-    Object.keys(obj).forEach(function (key) {
-      const value = obj[key];
-      if (key === 'metric' && value && typeof value === 'object') {
-        Object.assign(out, flattenMetric(value));
-      } else if (Array.isArray(value)) {
-        out[key] = value.map(flattenMetric);
-      } else if (value && typeof value === 'object') {
-        out[key] = flattenMetric(value);
-      } else {
-        out[key] = value;
-      }
-    });
-    return out;
   }
 
   function toast(message, kind) {
@@ -59,7 +40,7 @@
   }
 
   function applySnapshot(raw) {
-    const data = flattenMetric(raw);
+    const data = TU.flattenMetric(raw);
     window.TOKEN_USAGE = data;
     applySettingsToView();
     const warnings = (data.meta && data.meta.warnings) || [];
@@ -137,6 +118,8 @@
     $('#range-input').value = settings.default_range;
     const themeInput = $('#theme-input');
     if (themeInput) themeInput.value = settings.theme || DEFAULTS.theme;
+    const widgetInput = $('#widget-input');
+    if (widgetInput) widgetInput.checked = settings.widget_visible !== false;
     if (!panel.hidden && inTauri) {
       invoke('get_diagnostics').then(fillDiagnostics).catch(function () {});
     }
@@ -159,11 +142,13 @@
 
   async function saveSettings() {
     const themeInput = $('#theme-input');
+    const widgetInput = $('#widget-input');
     const next = {
       fx_pkr_per_usd: Number($('#fx-input').value),
       auto_refresh_minutes: Number($('#refresh-input').value),
       default_range: $('#range-input').value,
-      theme: themeInput ? themeInput.value : (settings.theme || DEFAULTS.theme)
+      theme: themeInput ? themeInput.value : (settings.theme || DEFAULTS.theme),
+      widget_visible: widgetInput ? widgetInput.checked : settings.widget_visible !== false
     };
     try {
       settings = inTauri ? await invoke('save_app_settings', { value: next }) : next;
@@ -237,6 +222,12 @@
       if (window.__TAURI__.event && window.__TAURI__.event.listen) {
         window.__TAURI__.event.listen('usage-updated', function (event) {
           if (event && event.payload) applySnapshot(event.payload);
+        });
+        window.__TAURI__.event.listen('settings-updated', function (event) {
+          if (!event || !event.payload) return;
+          settings = Object.assign({}, DEFAULTS, event.payload);
+          const widgetInput = $('#widget-input');
+          if (widgetInput) widgetInput.checked = settings.widget_visible !== false;
         });
       }
     }
