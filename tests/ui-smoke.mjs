@@ -96,19 +96,19 @@ for (const file of ['ui/index.html', 'ui/dashboard.js', 'ui/bridge.js']) {
   assert.ok(!text.includes('15:20 PKT'), file + ' has a hardcoded snapshot time');
 }
 
-// 3. Load frozen browser snapshot and shared helpers.
-run('mockups/data.js');
+// 3. Load synthetic browser snapshot and shared helpers.
+run('tests/fixtures/synthetic-snapshot.js');
 run('ui/common.js');
 run('ui/dashboard.js');
 run('ui/explorer.js');
 assert.equal(typeof sandbox.TU.render, 'function');
 assert.equal(typeof sandbox.TU.renderExplorer, 'function');
-assert.equal(sandbox.TOKEN_USAGE.periods.all.total.tokens, 2805196236);
+assert.equal(sandbox.TOKEN_USAGE.periods.all.total.tokens, 12345678);
 
 // 4. Render without errors and verify cost integrity.
 sandbox.TU.setFx(278.5);
 sandbox.TU.render();
-assert.equal(getEl('#total-exact').textContent, '2,805,196,236');
+assert.equal(getEl('#total-exact').textContent, '12,345,678');
 assert.equal(getEl('#fx-value').textContent, '278.5');
 assert.ok(!String(getEl('#cost-usd').textContent).includes('$0.0000'), 'never show a fake $0');
 assert.ok(getEl('#model-list').innerHTML.includes('DeepSeek V4.1 Flash'));
