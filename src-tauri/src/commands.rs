@@ -203,8 +203,14 @@ pub async fn save_app_settings(
         .await
         .map_err(|error| format!("Settings task failed: {error}"))??;
     coordinator.notify_settings_changed();
+    let _ = crate::widget::sync_visibility(&app, saved.widget_visible);
     let _ = app.emit(refresh::SETTINGS_UPDATED_EVENT, &saved);
     Ok(saved)
+}
+
+#[tauri::command]
+pub fn open_dashboard(app: AppHandle) {
+    crate::widget::open_dashboard(&app);
 }
 
 #[tauri::command]

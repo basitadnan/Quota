@@ -3,6 +3,7 @@ mod export;
 mod refresh;
 mod settings;
 mod tray;
+mod widget;
 
 use token_usage::paths::AppPaths;
 
@@ -15,6 +16,8 @@ pub fn run() {
         .manage(state)
         .setup(|app| {
             tray::install(app)?;
+            widget::create(app)?;
+            widget::hide_main_on_close(app);
             refresh::spawn_auto_refresh(app.handle().clone());
             Ok(())
         })
@@ -23,6 +26,7 @@ pub fn run() {
             commands::refresh_data,
             commands::get_app_settings,
             commands::save_app_settings,
+            commands::open_dashboard,
             commands::open_prices,
             commands::reveal_prices,
             commands::reveal_database,
