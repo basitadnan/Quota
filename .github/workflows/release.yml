@@ -18,6 +18,7 @@ jobs:
           node-version: 20
           cache: npm
       - run: npm ci
+      - run: npm run build:ui
       - run: npm run test:ui
       - name: Build NSIS installer
         run: npm run app:build

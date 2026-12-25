@@ -16,7 +16,7 @@ jobs:
           node-version: 20
           cache: npm
       - run: npm ci
+      - run: npm run build:ui
       - run: cargo test --locked
       - run: cargo test --locked --manifest-path src-tauri/Cargo.toml
-      - run: npm run build:ui
       - run: npm run test:ui
