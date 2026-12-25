@@ -1,7 +1,7 @@
 use tauri::{
     menu::{Menu, MenuItem},
     tray::{MouseButton, MouseButtonState, TrayIconBuilder, TrayIconEvent},
-    App, Emitter, Manager,
+    App, Manager,
 };
 
 pub const MENU_SHOW: &str = "show";
@@ -33,7 +33,7 @@ pub fn install(app: &App) -> Result<(), String> {
             MENU_SHOW => show_window(app),
             MENU_REFRESH => {
                 show_window(app);
-                let _ = app.emit("tray-refresh", ());
+                crate::refresh::trigger_refresh(app);
             }
             MENU_QUIT => app.exit(0),
             _ => {}

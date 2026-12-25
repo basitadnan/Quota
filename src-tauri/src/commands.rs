@@ -1,22 +1,26 @@
 use std::path::{Path, PathBuf};
+use std::sync::Arc;
 
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
-use tauri::State;
+use tauri::{AppHandle, Emitter, State};
 use token_usage::ingest;
 use token_usage::paths::AppPaths;
 use token_usage::snapshot::ScanInfo;
 
-use crate::{export, settings};
+use crate::refresh::RefreshCoordinator;
+use crate::{export, refresh, settings};
 
-#[derive(Debug, Clone)]
+#[derive(Clone)]
 pub struct AppState {
     pub paths: AppPaths,
+    pub refresh: Arc<RefreshCoordinator>,
 }
 
 impl AppState {
     pub fn new(paths: AppPaths) -> Self {
-        Self { paths }
+        let refresh = Arc::new(RefreshCoordinator::new(paths.clone()));
+        Self { paths, refresh }
     }
 }
 
@@ -48,6 +52,7 @@ pub struct Diagnostics {
 }
 
 /// Builds the serializable dashboard snapshot from local storage.
+#[cfg(test)]
 pub fn snapshot_value(paths: &AppPaths, rescan: bool) -> Result<Value, String> {
     let snapshot = ingest::snapshot(paths, rescan).map_err(|error| error.to_string())?;
     serde_json::to_value(snapshot).map_err(|error| format!("Could not encode snapshot: {error}"))
@@ -166,22 +171,16 @@ pub async fn load_snapshot(
     state: State<'_, AppState>,
     rescan: Option<bool>,
 ) -> Result<Value, String> {
-    let paths = state.paths.clone();
-    let rescan = rescan.unwrap_or(true);
-    tauri::async_runtime::spawn_blocking(move || snapshot_value(&paths, rescan))
+    let coordinator = state.refresh.clone();
+    let rescan = rescan.unwrap_or(false);
+    tauri::async_runtime::spawn_blocking(move || coordinator.get(rescan))
         .await
         .map_err(|error| format!("Snapshot task failed: {error}"))?
 }
 
 #[tauri::command]
-pub async fn refresh_data(state: State<'_, AppState>) -> Result<Value, String> {
-    let paths = state.paths.clone();
-    tauri::async_runtime::spawn_blocking(move || {
-        let (snapshot, _status) = refresh_value(&paths)?;
-        Ok(snapshot)
-    })
-    .await
-    .map_err(|error| format!("Refresh task failed: {error}"))?
+pub async fn refresh_data(app: AppHandle) -> Result<Value, String> {
+    refresh::refresh_and_broadcast(&app).await
 }
 
 #[tauri::command]
@@ -195,12 +194,17 @@ pub async fn get_app_settings(state: State<'_, AppState>) -> Result<settings::Se
 #[tauri::command]
 pub async fn save_app_settings(
     state: State<'_, AppState>,
+    app: AppHandle,
     value: settings::Settings,
 ) -> Result<settings::Settings, String> {
     let paths = state.paths.clone();
-    tauri::async_runtime::spawn_blocking(move || save_settings_value(&paths, value))
+    let coordinator = state.refresh.clone();
+    let saved = tauri::async_runtime::spawn_blocking(move || save_settings_value(&paths, value))
         .await
-        .map_err(|error| format!("Settings task failed: {error}"))?
+        .map_err(|error| format!("Settings task failed: {error}"))??;
+    coordinator.notify_settings_changed();
+    let _ = app.emit(refresh::SETTINGS_UPDATED_EVENT, &saved);
+    Ok(saved)
 }
 
 #[tauri::command]

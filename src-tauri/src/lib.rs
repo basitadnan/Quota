@@ -1,5 +1,6 @@
 mod commands;
 mod export;
+mod refresh;
 mod settings;
 mod tray;
 
@@ -14,6 +15,7 @@ pub fn run() {
         .manage(state)
         .setup(|app| {
             tray::install(app)?;
+            refresh::spawn_auto_refresh(app.handle().clone());
             Ok(())
         })
         .invoke_handler(tauri::generate_handler![

@@ -8,7 +8,6 @@
 
   let settings = Object.assign({}, DEFAULTS);
   let inTauri = false;
-  let refreshTimer = null;
 
   function invoke(name, args) {
     if (!inTauri) return Promise.reject(new Error('Not running in Tauri'));
@@ -59,24 +58,28 @@
     el.textContent = message;
   }
 
+  function applySnapshot(raw) {
+    const data = flattenMetric(raw);
+    window.TOKEN_USAGE = data;
+    applySettingsToView();
+    const warnings = (data.meta && data.meta.warnings) || [];
+    if (!data.models || data.models.length === 0) {
+      banner('No usage events yet. Add local OpenCode or WorkBuddy history, then refresh.', 'empty');
+    } else if (warnings.length) {
+      banner(warnings.join(' · '), 'warn');
+    } else {
+      banner('');
+    }
+    return data;
+  }
+
   async function loadData(rescan) {
     banner('Reading local usage data…', 'loading');
     try {
       const raw = inTauri
-        ? await invoke(rescan ? 'refresh_data' : 'load_snapshot', { rescan: Boolean(rescan) })
+        ? await invoke(rescan ? 'refresh_data' : 'load_snapshot', { rescan: false })
         : await browserData();
-      const data = flattenMetric(raw);
-      window.TOKEN_USAGE = data;
-      applySettingsToView();
-      const warnings = (data.meta && data.meta.warnings) || [];
-      if (!data.models || data.models.length === 0) {
-        banner('No usage events yet. Add local OpenCode or WorkBuddy history, then refresh.', 'empty');
-      } else if (warnings.length) {
-        banner(warnings.join(' · '), 'warn');
-      } else {
-        banner('');
-      }
-      return data;
+      return applySnapshot(raw);
     } catch (error) {
       banner('Could not load usage data: ' + (error && error.message ? error.message : String(error)), 'error');
       toast('Load failed', 'error');
@@ -125,14 +128,6 @@
     toast(next === 'dark' ? 'Dark theme' : 'Light theme', 'ok');
   }
 
-  function scheduleAutoRefresh() {
-    if (refreshTimer) window.clearInterval(refreshTimer);
-    const minutes = Number(settings.auto_refresh_minutes) || 0;
-    if (minutes > 0) {
-      refreshTimer = window.setInterval(function () { loadData(true); }, minutes * 60 * 1000);
-    }
-  }
-
   function openSettings() {
     const panel = $('#settings-panel');
     if (!panel) return;
@@ -173,7 +168,6 @@
     try {
       settings = inTauri ? await invoke('save_app_settings', { value: next }) : next;
       applySettingsToView();
-      scheduleAutoRefresh();
       toast('Settings saved', 'ok');
       $('#settings-panel').hidden = true;
     } catch (error) {
@@ -241,12 +235,13 @@
         settings = Object.assign({}, DEFAULTS);
       }
       if (window.__TAURI__.event && window.__TAURI__.event.listen) {
-        window.__TAURI__.event.listen('tray-refresh', function () { loadData(true); });
+        window.__TAURI__.event.listen('usage-updated', function (event) {
+          if (event && event.payload) applySnapshot(event.payload);
+        });
       }
     }
     applyTheme(settings.theme || DEFAULTS.theme);
-    scheduleAutoRefresh();
-    await loadData(true);
+    await loadData(false);
   }
 
   document.addEventListener('DOMContentLoaded', init);
