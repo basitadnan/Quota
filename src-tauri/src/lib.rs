@@ -1,10 +1,13 @@
 mod commands;
 mod export;
+mod glass;
 mod refresh;
 mod settings;
 mod tray;
 mod widget;
 
+#[cfg(windows)]
+use tauri::Manager;
 use token_usage::paths::AppPaths;
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
@@ -18,6 +21,12 @@ pub fn run() {
             tray::install(app)?;
             widget::create(app)?;
             widget::hide_main_on_close(app);
+            #[cfg(windows)]
+            if let Some(main) = app.get_webview_window("main") {
+                if let Err(error) = glass::apply_window(&main, glass::GlassSettings::default()) {
+                    eprintln!("dashboard: native acrylic unavailable: {error}");
+                }
+            }
             refresh::spawn_auto_refresh(app.handle().clone());
             Ok(())
         })
