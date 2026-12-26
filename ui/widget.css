@@ -1,9 +1,9 @@
 /* Static glass card for the always-on-top desktop widget. No animated backdrop. */
 :root {
   color-scheme: dark;
-  --ink: #eef5ff;
-  --muted: #a4b9d8;
-  --faint: #9bb2d0;
+  --ink: #f4f9ff;
+  --muted: #b9cbe4;
+  --faint: #a9bfdb;
   --accent: #55d7ff;
   --accent-2: #5c8dff;
   --teal: #38e2c2;
@@ -25,6 +25,7 @@ body {
   -webkit-font-smoothing: antialiased;
   user-select: none;
   cursor: grab;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.45);
 }
 
 .widget {
@@ -37,14 +38,18 @@ body {
   gap: 9px;
   overflow: hidden;
   /* Matches the native window region in glass::clip_rounded so acrylic blur stays inside the card. */
-  border-radius: 20px;
-  border: 1px solid rgba(200, 225, 255, 0.38);
+  border-radius: 24px;
+  border: 1px solid rgba(220, 238, 255, 0.46);
   background:
-    linear-gradient(145deg, rgba(12, 22, 40, 0.46) 0%, rgba(8, 14, 28, 0.58) 44%, rgba(4, 9, 20, 0.72) 100%);
+    linear-gradient(180deg, rgba(255, 255, 255, 0.10) 0%, rgba(255, 255, 255, 0.02) 18%, rgba(255, 255, 255, 0) 36%),
+    radial-gradient(115% 95% at 0% 0%, rgba(110, 175, 255, 0.18), transparent 56%),
+    radial-gradient(90% 85% at 100% 100%, rgba(56, 226, 194, 0.10), transparent 55%),
+    linear-gradient(145deg, rgba(14, 26, 46, 0.52) 0%, rgba(8, 16, 32, 0.62) 46%, rgba(4, 9, 20, 0.76) 100%);
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.42),
+    inset 0 1px 0 rgba(255, 255, 255, 0.58),
     inset 0 -1px 0 rgba(0, 0, 0, 0.42),
-    inset 0 0 0 1px rgba(255, 255, 255, 0.04);
+    inset 0 0 0 1px rgba(255, 255, 255, 0.07),
+    inset 0 0 26px rgba(120, 180, 255, 0.12);
 }
 
 .widget::before {
@@ -54,8 +59,7 @@ body {
   pointer-events: none;
   border-radius: inherit;
   background:
-    radial-gradient(120% 90% at 0% 0%, rgba(92, 141, 255, 0.12), transparent 55%),
-    radial-gradient(90% 80% at 100% 100%, rgba(56, 226, 194, 0.06), transparent 55%);
+    linear-gradient(128deg, rgba(255, 255, 255, 0.13) 0%, rgba(255, 255, 255, 0.035) 24%, transparent 48%);
 }
 
 .widget > * { position: relative; z-index: 1; }
@@ -200,10 +204,10 @@ body {
   flex-direction: column;
   gap: 4px;
   padding: 8px 10px 8px;
-  border-radius: 12px;
-  border: 1px solid rgba(174, 205, 255, 0.14);
-  background: rgba(5, 11, 26, 0.30);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06);
+  border-radius: 14px;
+  border: 1px solid rgba(190, 220, 255, 0.18);
+  background: rgba(5, 11, 26, 0.32);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.09);
   flex: 0 0 auto;
 }
 
@@ -257,7 +261,7 @@ body {
   margin-top: auto;
   padding: 0 2px;
   font-size: 10px;
-  color: #91a9c9;
+  color: #a9bfdb;
 }
 
 .top-model {
@@ -274,11 +278,11 @@ body {
   font-size: 9px;
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: #819bc0;
+  color: #9eb6d6;
 }
 
-.top-model b { overflow: hidden; text-overflow: ellipsis; color: #d9e9fc; font-weight: 600; }
-.updated { flex: 0 0 auto; white-space: nowrap; font-variant-numeric: tabular-nums; color: #93accd; }
+.top-model b { overflow: hidden; text-overflow: ellipsis; color: #e4effc; font-weight: 600; }
+.updated { flex: 0 0 auto; white-space: nowrap; font-variant-numeric: tabular-nums; color: #a9c0df; }
 
 .error-strip {
   position: absolute;

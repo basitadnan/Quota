@@ -6,7 +6,7 @@ use crate::settings;
 pub const WIDGET_LABEL: &str = "widget";
 const WIDGET_WIDTH: f64 = 372.0;
 const WIDGET_HEIGHT: f64 = 216.0;
-const WIDGET_RADIUS: f64 = 20.0;
+const WIDGET_RADIUS: f64 = 24.0;
 
 /// Creates the frameless always-on-top widget and wires close-to-hide behavior.
 pub fn create(app: &App) -> Result<(), String> {
