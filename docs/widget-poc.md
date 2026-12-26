@@ -4,7 +4,7 @@ Standalone glass widget on branch `feat/widget-poc`. The dashboard and heatmap a
 
 ## Native material
 
-- Native effect: legacy `SetWindowCompositionAttribute` with `ACCENT_ENABLE_ACRYLICBLURBEHIND` (state 4), `AccentFlags = 0`, and smoked blue tint `rgb(12, 20, 44)` at alpha 110.
+- Native effect: shared `glass.rs` helper using legacy `SetWindowCompositionAttribute` with `ACCENT_ENABLE_ACRYLICBLURBEHIND` (state 4), `AccentFlags = 0`, default `#00345A` tint at about 30% (`0x4D5A3400`, ABGR), and `ACCENT_ENABLE_BLURBEHIND` (state 3) fallback. The main dashboard and widget both use this helper.
 - Window: frameless, transparent WebView2, `.shadow(false)`, DWM `DWMWCP_ROUND` corner preference. The outer CSS radius is `8px` to match DWM's rounded window; larger radii expose acrylic slivers outside the card.
 - Fallback: if the accent call is unavailable or fails at startup, the window stays transparent and the translucent CSS gradient renders without native blur. No animated backdrop is used.
 
