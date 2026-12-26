@@ -101,6 +101,9 @@ for (const id of ['window-min-btn', 'window-close-btn']) {
   assert.ok(html.includes('id="' + id + '"'), 'missing window control ' + id);
   assert.ok(readFileSync(join(root, 'ui/bridge.js'), 'utf8').includes("#" + id), 'window control not wired: ' + id);
 }
+assert.ok(html.includes('id="widget-input"'), 'settings must include the desktop widget toggle');
+assert.ok(html.includes('id="widget-state"'), 'desktop widget toggle must show its current state');
+assert.ok(readFileSync(join(root, 'ui/bridge.js'), 'utf8').includes('syncWidgetState'), 'desktop widget toggle state must be wired');
 
 // 2. No hardcoded snapshot date or FX in the source.
 for (const file of ['ui/index.html', 'ui/dashboard.js', 'ui/bridge.js']) {

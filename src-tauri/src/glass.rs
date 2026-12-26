@@ -34,10 +34,65 @@ pub fn apply_window(window: &WebviewWindow, settings: GlassSettings) -> Result<(
     let hwnd = window
         .hwnd()
         .map_err(|error| format!("native window handle unavailable: {error}"))?;
+    let accent = apply_accent(hwnd, settings);
+    // Apply the backdrop before DWM rounding so the corners clip the acrylic surface.
     if let Err(error) = set_round_corners(hwnd) {
         eprintln!("glass: rounded corners unavailable: {error}");
     }
-    apply_accent(hwnd, settings)
+    accent
+}
+
+/// Clips the whole native window (including the acrylic backdrop) to a rounded shape.
+/// Radius is in CSS pixels so it stays aligned with the page's border-radius at any DPI.
+#[cfg(windows)]
+pub fn clip_rounded(window: &WebviewWindow, logical_radius: f64) -> Result<(), String> {
+    use std::ffi::c_void;
+
+    #[link(name = "gdi32")]
+    extern "system" {
+        fn CreateRoundRectRgn(
+            left: i32,
+            top: i32,
+            right: i32,
+            bottom: i32,
+            width_ellipse: i32,
+            height_ellipse: i32,
+        ) -> *mut c_void;
+    }
+
+    #[link(name = "user32")]
+    extern "system" {
+        fn SetWindowRgn(hwnd: *mut c_void, region: *mut c_void, redraw: i32) -> i32;
+    }
+
+    let hwnd = window
+        .hwnd()
+        .map_err(|error| format!("native window handle unavailable: {error}"))?;
+    let size = window
+        .outer_size()
+        .map_err(|error| format!("window size unavailable: {error}"))?;
+    let scale = window
+        .scale_factor()
+        .map_err(|error| format!("window scale unavailable: {error}"))?;
+    let radius = (logical_radius * scale).round().max(0.0) as i32;
+    let region = unsafe {
+        CreateRoundRectRgn(
+            0,
+            0,
+            size.width as i32 + 1,
+            size.height as i32 + 1,
+            radius * 2,
+            radius * 2,
+        )
+    };
+    if region.is_null() {
+        return Err("CreateRoundRectRgn failed".into());
+    }
+    // On success the system owns the region handle, so it must not be deleted here.
+    if unsafe { SetWindowRgn(hwnd.0, region, 1) } == 0 {
+        return Err("SetWindowRgn failed".into());
+    }
+    Ok(())
 }
 
 /// Uses the legacy accent API because the Windows 11 system backdrop renders

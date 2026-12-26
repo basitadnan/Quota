@@ -109,6 +109,18 @@
     toast(next === 'dark' ? 'Dark theme' : 'Light theme', 'ok');
   }
 
+  function syncWidgetState() {
+    const input = $('#widget-input');
+    const state = $('#widget-state');
+    if (input && state) state.textContent = input.checked ? 'On' : 'Off';
+  }
+
+  function syncWidgetControl() {
+    const input = $('#widget-input');
+    if (input) input.checked = settings.widget_visible !== false;
+    syncWidgetState();
+  }
+
   function openSettings() {
     const panel = $('#settings-panel');
     if (!panel) return;
@@ -118,8 +130,7 @@
     $('#range-input').value = settings.default_range;
     const themeInput = $('#theme-input');
     if (themeInput) themeInput.value = settings.theme || DEFAULTS.theme;
-    const widgetInput = $('#widget-input');
-    if (widgetInput) widgetInput.checked = settings.widget_visible !== false;
+    syncWidgetControl();
     if (!panel.hidden && inTauri) {
       invoke('get_diagnostics').then(fillDiagnostics).catch(function () {});
     }
@@ -152,6 +163,7 @@
     };
     try {
       settings = inTauri ? await invoke('save_app_settings', { value: next }) : next;
+      syncWidgetControl();
       applySettingsToView();
       toast('Settings saved', 'ok');
       $('#settings-panel').hidden = true;
@@ -207,6 +219,8 @@
 
     $('#settings-btn').addEventListener('click', openSettings);
     $('#theme-btn').addEventListener('click', toggleTheme);
+    const widgetInput = $('#widget-input');
+    if (widgetInput) widgetInput.addEventListener('change', syncWidgetState);
     $('#settings-close').addEventListener('click', function () { $('#settings-panel').hidden = true; });
     $('#settings-save').addEventListener('click', saveSettings);
     $('#open-prices').addEventListener('click', function () { runAction('open_prices', {}, 'Opened prices.toml'); });
@@ -248,11 +262,11 @@
         window.__TAURI__.event.listen('settings-updated', function (event) {
           if (!event || !event.payload) return;
           settings = Object.assign({}, DEFAULTS, event.payload);
-          const widgetInput = $('#widget-input');
-          if (widgetInput) widgetInput.checked = settings.widget_visible !== false;
+          syncWidgetControl();
         });
       }
     }
+    syncWidgetControl();
     applyTheme(settings.theme || DEFAULTS.theme);
     await loadData(false);
   }

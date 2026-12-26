@@ -254,6 +254,17 @@
       <button type="button" class="icon-btn" id="settings-close" aria-label="Close settings">×</button>
     </header>
     <div class="settings-body">
+      <div class="widget-setting">
+        <div class="widget-setting-copy">
+          <div class="widget-setting-title" id="widget-setting-title">Desktop widget</div>
+          <div class="widget-setting-sub">Show the always-on-top usage widget on your desktop.</div>
+        </div>
+        <label class="switch">
+          <input type="checkbox" id="widget-input" aria-labelledby="widget-setting-title">
+          <span class="switch-track" aria-hidden="true"></span>
+          <span class="switch-state" id="widget-state" aria-live="polite">On</span>
+        </label>
+      </div>
       <label>FX rate (PKR per USD)
         <input type="number" id="fx-input" min="0.01" max="1000000" step="0.1">
       </label>
@@ -272,9 +283,6 @@
           <option value="dark">Dark acrylic</option>
           <option value="light">Light</option>
         </select>
-      </label>
-      <label class="check-row">
-        <input type="checkbox" id="widget-input"> Show desktop widget (always on top)
       </label>
       <div class="settings-actions">
         <button type="button" class="primary-btn" id="settings-save">Save settings</button>

@@ -6,6 +6,7 @@ use crate::settings;
 pub const WIDGET_LABEL: &str = "widget";
 const WIDGET_WIDTH: f64 = 372.0;
 const WIDGET_HEIGHT: f64 = 216.0;
+const WIDGET_RADIUS: f64 = 20.0;
 
 /// Creates the frameless always-on-top widget and wires close-to-hide behavior.
 pub fn create(app: &App) -> Result<(), String> {
@@ -33,11 +34,16 @@ pub fn create(app: &App) -> Result<(), String> {
     apply_windows_glass(&window);
 
     let close_handle = window.clone();
-    window.on_window_event(move |event| {
-        if let tauri::WindowEvent::CloseRequested { api, .. } = event {
+    let glass_handle = window.clone();
+    window.on_window_event(move |event| match event {
+        tauri::WindowEvent::CloseRequested { api, .. } => {
             api.prevent_close();
             let _ = set_visible(close_handle.app_handle(), false);
         }
+        tauri::WindowEvent::Resized(_) | tauri::WindowEvent::ScaleFactorChanged { .. } => {
+            apply_windows_glass(&glass_handle);
+        }
+        _ => {}
     });
 
     if visible {
@@ -106,11 +112,22 @@ fn apply_visibility(app: &AppHandle, visible: bool) -> Result<(), String> {
 fn show_window(window: &WebviewWindow) {
     let _ = window.set_always_on_top(true);
     let _ = window.show();
+    apply_windows_glass(window);
 }
 
-#[cfg(windows)]
 fn apply_windows_glass(window: &WebviewWindow) {
-    if let Err(error) = crate::glass::apply_window(window, crate::glass::GlassSettings::default()) {
-        eprintln!("widget: native acrylic unavailable, using translucent CSS surface: {error}");
+    #[cfg(windows)]
+    {
+        if let Err(error) = crate::glass::apply_window(
+            window,
+            crate::glass::GlassSettings::default(),
+        ) {
+            eprintln!("widget: native acrylic unavailable, using translucent CSS surface: {error}");
+        }
+        if let Err(error) = crate::glass::clip_rounded(window, WIDGET_RADIUS) {
+            eprintln!("widget: rounded window region unavailable: {error}");
+        }
     }
+    #[cfg(not(windows))]
+    let _ = window;
 }

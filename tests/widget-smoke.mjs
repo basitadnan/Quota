@@ -72,6 +72,7 @@ for (const script of ['common.js', 'widget.js']) {
   assert.ok(html.includes('src="' + script + '"'), 'widget.html must load ' + script);
 }
 assert.match(css, /background:\s*linear-gradient\([^;]*rgba\(/, 'widget must use a translucent glass surface');
+assert.match(css, /border-radius:\s*20px/, 'widget corners must match the native rounded window region');
 assert.ok(!/@keyframes|animation\s*:/.test(css), 'widget must not animate its backdrop');
 
 // 2. Render the synthetic snapshot.
