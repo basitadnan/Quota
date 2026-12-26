@@ -71,7 +71,7 @@ for (const file of ['widget.html', 'widget.css', 'widget.js']) {
 for (const script of ['common.js', 'widget.js']) {
   assert.ok(html.includes('src="' + script + '"'), 'widget.html must load ' + script);
 }
-assert.ok(css.includes('backdrop-filter'), 'widget must use a glass surface');
+assert.match(css, /background:\s*linear-gradient\([^;]*rgba\(/, 'widget must use a translucent glass surface');
 assert.ok(!/@keyframes|animation\s*:/.test(css), 'widget must not animate its backdrop');
 
 // 2. Render the synthetic snapshot.
