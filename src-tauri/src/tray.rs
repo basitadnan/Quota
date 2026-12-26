@@ -20,7 +20,7 @@ pub fn install(app: &App) -> Result<(), String> {
     let visible =
         crate::settings::load(&app.state::<crate::commands::AppState>().paths.settings_path)
             .widget_visible;
-    let show = MenuItem::with_id(app, MENU_SHOW, "Show Dashboard", true, None::<&str>)
+    let show = MenuItem::with_id(app, MENU_SHOW, "Open", true, None::<&str>)
         .map_err(|error| error.to_string())?;
     let widget_item = CheckMenuItem::with_id(
         app,
@@ -33,7 +33,7 @@ pub fn install(app: &App) -> Result<(), String> {
     .map_err(|error| error.to_string())?;
     let refresh = MenuItem::with_id(app, MENU_REFRESH, "Refresh Data", true, None::<&str>)
         .map_err(|error| error.to_string())?;
-    let quit = MenuItem::with_id(app, MENU_QUIT, "Quit Token Usage", true, None::<&str>)
+    let quit = MenuItem::with_id(app, MENU_QUIT, "Quit", true, None::<&str>)
         .map_err(|error| error.to_string())?;
     let menu = Menu::with_items(app, &[&show, &widget_item, &refresh, &quit])
         .map_err(|error| error.to_string())?;
