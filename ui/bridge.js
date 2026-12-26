@@ -174,7 +174,29 @@
     }
   }
 
+  function currentWindow() {
+    const api = window.__TAURI__ && window.__TAURI__.window;
+    return inTauri && api && api.getCurrentWindow ? api.getCurrentWindow() : null;
+  }
+
+  function wireWindowControls() {
+    const win = currentWindow();
+    const minimize = $('#window-min-btn');
+    if (minimize) {
+      minimize.addEventListener('click', function () {
+        if (win) win.minimize().catch(function (error) { toast('Could not minimize: ' + error, 'error'); });
+      });
+    }
+    const close = $('#window-close-btn');
+    if (close) {
+      close.addEventListener('click', function () {
+        if (win) win.close().catch(function (error) { toast('Could not close to tray: ' + error, 'error'); });
+      });
+    }
+  }
+
   function wireControls() {
+    wireWindowControls();
     const refreshBtn = $('#refresh-btn');
     refreshBtn.addEventListener('click', function () {
       refreshBtn.classList.remove('spin');
