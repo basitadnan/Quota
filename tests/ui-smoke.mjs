@@ -89,6 +89,19 @@ for (const script of ['common.js', 'dashboard.js', 'explorer.js', 'bridge.js']) 
 }
 assert.ok(!existsSync(join(dist, 'data.js')), 'personal data.js must not be bundled');
 
+// 1b. Native-window transparency contract: transparent page, no CSS blur, custom chrome.
+const dashboardCss = readFileSync(join(dist, 'dashboard.css'), 'utf8');
+assert.ok(!html.includes('class="ambient"'), 'opaque ambient backdrop must be removed');
+assert.match(dashboardCss, /html\s*\{[^}]*background:\s*transparent/, 'html background must be transparent');
+assert.match(dashboardCss, /body\s*\{[^}]*background:\s*transparent/, 'body background must be transparent');
+assert.ok(!dashboardCss.includes('backdrop-filter'), 'native window blur is the only backdrop blur');
+assert.ok(!dashboardCss.includes('color: transparent'), 'text must stay opaque');
+assert.ok(html.includes('data-tauri-drag-region'), 'custom titlebar must have a drag region');
+for (const id of ['window-min-btn', 'window-close-btn']) {
+  assert.ok(html.includes('id="' + id + '"'), 'missing window control ' + id);
+  assert.ok(readFileSync(join(root, 'ui/bridge.js'), 'utf8').includes("#" + id), 'window control not wired: ' + id);
+}
+
 // 2. No hardcoded snapshot date or FX in the source.
 for (const file of ['ui/index.html', 'ui/dashboard.js', 'ui/bridge.js']) {
   const text = readFileSync(join(root, file), 'utf8');
