@@ -23,6 +23,7 @@ pub fn create(app: &App) -> Result<(), String> {
     .minimizable(false)
     .decorations(false)
     .transparent(true)
+    .no_redirection_bitmap(true)
     .always_on_top(true)
     .skip_taskbar(true)
     .shadow(false)
