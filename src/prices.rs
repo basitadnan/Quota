@@ -49,6 +49,7 @@ const BUILTIN_RATES: &[BuiltinRate] = &[
     BuiltinRate { key: "mimo-v2.5", name: "MiMo V2.5", input: 0.14, cache_read: 0.0028, cache_write: 0.0, output: 0.28 },
     BuiltinRate { key: "minimax-m3.1-flash", name: "MiniMax M3.1 Flash", input: 0.15, cache_read: 0.015, cache_write: 0.0, output: 0.60 },
     BuiltinRate { key: "nemotron-3-ultra", name: "Nemotron 3 Ultra", input: 0.60, cache_read: 0.12, cache_write: 0.0, output: 2.40 },
+    BuiltinRate { key: "nemotron-3-ultra-550b-a55b", name: "Nemotron 3 Ultra 550B A55B", input: 0.60, cache_read: 0.12, cache_write: 0.0, output: 2.40 },
     BuiltinRate { key: "north-mini-code", name: "North Mini Code", input: 0.0, cache_read: 0.0, cache_write: 0.0, output: 0.0 },
     BuiltinRate { key: "qwen3.8-max", name: "Qwen3.8 Max", input: 2.00, cache_read: 0.25, cache_write: 0.0, output: 6.00 },
 ];
@@ -283,6 +284,9 @@ output = 2.0
         assert_eq!(rates.get("input"), Some(&0.07));
         assert_eq!(rates.get("output"), Some(&0.281));
         assert!(rates.get("cache_read").is_some());
+        let alias = book.rates_for("nemotron-3-ultra-550b-a55b");
+        assert_eq!(alias.get("input"), Some(&0.60));
+        assert_eq!(alias.get("output"), Some(&2.40));
 
         let custom = PriceBook::from_toml(
             r#"[rates."x"]
