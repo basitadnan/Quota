@@ -103,21 +103,26 @@ button { font: inherit; color: inherit; }
   text-transform: uppercase; color: var(--muted); white-space: nowrap;
 }
 .seg {
-  justify-self: center; display: inline-flex; align-items: center; gap: 2px; padding: 4px;
+  position: relative; justify-self: center; display: inline-flex; align-items: center; gap: 2px; padding: 4px;
   border: 1px solid var(--border); border-radius: 12px; background: var(--chip-bg);
 }
+.seg-thumb {
+  position: absolute; top: 4px; bottom: 4px; left: 0; width: 0; z-index: 0; border-radius: 9px;
+  opacity: 0; pointer-events: none; background: rgba(124, 156, 255, 0.18);
+  box-shadow: inset 0 0 0 1px rgba(124, 156, 255, 0.35), 0 2px 10px -4px var(--accent);
+  transition: transform 0.32s var(--ease), width 0.32s var(--ease), opacity 0.2s ease;
+}
+html[data-theme="light"] .seg-thumb { background: var(--accent); box-shadow: 0 4px 14px -6px var(--accent); }
 .seg button {
-  appearance: none; border: 0; background: transparent; color: var(--muted);
+  position: relative; z-index: 1; appearance: none; border: 0; background: transparent; color: var(--muted);
   padding: 6px 15px; border-radius: 9px; cursor: pointer; white-space: nowrap;
   font-size: 11px; font-weight: 600; letter-spacing: 0.04em;
-  transition: color 0.2s ease, background-color 0.2s ease, box-shadow 0.2s ease;
+  transition: color 0.2s ease, transform 0.15s var(--ease);
 }
 .seg button:hover { color: var(--soft); }
-.seg button[aria-pressed="true"] {
-  background: rgba(124, 156, 255, 0.18); color: var(--ink);
-  box-shadow: inset 0 0 0 1px rgba(124, 156, 255, 0.35), 0 2px 10px -4px var(--accent);
-}
-html[data-theme="light"] .seg button[aria-pressed="true"] { background: var(--accent); color: #fff; box-shadow: 0 4px 14px -6px var(--accent); }
+.seg button:active { transform: scale(0.96); }
+.seg button[aria-pressed="true"] { background: transparent; color: var(--ink); box-shadow: none; }
+html[data-theme="light"] .seg button[aria-pressed="true"] { background: transparent; color: #fff; box-shadow: none; }
 
 .top-right { position: relative; justify-self: end; display: flex; align-items: center; gap: 8px; min-width: 0; }
 .snap-pill {
@@ -452,8 +457,9 @@ html[data-theme="light"] .app-mark.oc { background: rgba(79, 110, 247, 0.1); bor
 .m-val span { display: block; margin-top: 1px; font-family: var(--mono); font-size: 8px; color: var(--muted); }
 .m-cost { grid-area: cost; display: flex; flex-direction: column; align-items: flex-end; gap: 2px; text-align: right; }
 .m-cost small { font-family: var(--mono); font-size: 7.5px; letter-spacing: 0.02em; color: var(--muted); white-space: nowrap; }
-.expand-caret { margin-left: 5px; font-family: var(--mono); font-size: 9px; color: var(--muted); }
-.variant-list { padding: 2px 6px 10px 28px; }
+.expand-caret { display: inline-block; margin-left: 5px; font-family: var(--mono); font-size: 9px; color: var(--muted); transition: transform 0.25s var(--ease); }
+.model-row[aria-expanded="true"] .expand-caret { transform: rotate(90deg); }
+.variant-list { padding: 2px 6px 10px 28px; animation: revealDown 0.3s var(--ease) both; }
 .variant-row { padding: 8px 0; border-top: 1px dashed var(--border); }
 .variant-pkr { font-family: var(--mono); font-size: 8.5px; color: var(--muted); white-space: nowrap; }
 .variant-main { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
@@ -555,13 +561,40 @@ html[data-theme="light"] .settings-backdrop { background: rgba(15, 23, 42, 0.28)
 .toast.error { border-color: rgba(251, 113, 133, 0.4); color: var(--rose); }
 .toast.leaving { opacity: 0; transform: translateY(6px); }
 
-/* Entrance */
+/* Entrance and UI motion */
 @keyframes rise { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+@keyframes swapIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+@keyframes barGrow { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+@keyframes chartDraw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+@keyframes chartFade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes chartPeak { from { opacity: 0; transform: scale(0.4); } to { opacity: 1; transform: scale(1); } }
+@keyframes cellIn { from { opacity: 0; transform: scale(0.55); } to { opacity: 1; transform: scale(1); } }
+@keyframes revealDown { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: none; } }
+@keyframes popIn { from { opacity: 0; transform: translateY(-6px) scale(0.97); } to { opacity: 1; transform: translateY(0) scale(1); } }
+@keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+@keyframes drawerIn { from { opacity: 0; transform: translateX(28px); } to { opacity: 1; transform: none; } }
+@keyframes toastIn { from { opacity: 0; transform: translateY(10px) scale(0.98); } to { opacity: 1; transform: none; } }
 .panel { animation: rise 0.5s var(--ease) both; }
 .grid-top > .panel:nth-child(2) { animation-delay: 0.05s; }
 .grid-chart > .panel:nth-child(2) { animation-delay: 0.1s; }
 .grid-mid > .panel:nth-child(2) { animation-delay: 0.14s; }
 .models-panel { animation-delay: 0.18s; }
+.fact { animation: swapIn 0.32s var(--ease) both; }
+.fact:nth-child(2) { animation-delay: 0.04s; }
+.fact:nth-child(3) { animation-delay: 0.08s; }
+.app-row { animation: swapIn 0.4s var(--ease) both; animation-delay: calc(var(--i, 0) * 60ms); }
+.app-track span, .top-model-track span { animation: barGrow 0.65s var(--ease) both; transform-origin: left center; }
+.chart-area { animation: chartFade 0.7s ease both; }
+.chart-line { stroke-dasharray: 1; stroke-dashoffset: 1; animation: chartDraw 0.85s var(--ease) forwards; }
+.chart-line.wb-line { animation-delay: 0.15s; }
+.chart-line.main-line { animation-delay: 0.08s; }
+.chart-peak { transform-box: fill-box; transform-origin: center; animation: chartPeak 0.6s var(--ease) 0.35s backwards; }
+.heatmap i { animation: cellIn 0.32s var(--ease) backwards; animation-delay: calc(var(--i, 0) * 4ms); }
+.pop-menu:not([hidden]), .fx-pop:not([hidden]) { animation: popIn 0.18s var(--ease) both; transform-origin: top right; }
+.state-banner:not([hidden]) { animation: swapIn 0.28s var(--ease); }
+.settings-backdrop:not([hidden]) { animation: fadeIn 0.22s ease both; }
+.settings-backdrop:not([hidden]) .settings-drawer { animation: drawerIn 0.36s var(--ease) both; }
+.toast { animation: toastIn 0.26s var(--ease); }
 
 /* Responsive */
 @media (max-width: 1120px) {

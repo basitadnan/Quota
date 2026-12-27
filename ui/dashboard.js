@@ -10,10 +10,52 @@
     { key: 'output', label: 'Output', color: 'var(--accent)' },
     { key: 'reasoning', label: 'Reasoning', color: 'var(--gold)' }
   ];
-  const state = { range: 'all', fx: 278.5 };
+  const state = { range: 'all', fx: 278.5, shownTokens: null };
 
   function data() { return window.TOKEN_USAGE; }
   function fx() { return Number(state.fx) || 278.5; }
+  function prefersReducedMotion() {
+    try {
+      return Boolean(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+    } catch (_) {
+      return false;
+    }
+  }
+  function animateNumber(el, from, to, format) {
+    if (!el) return;
+    const raf = typeof window.requestAnimationFrame === 'function' ? window.requestAnimationFrame : null;
+    if (el.__tween && typeof window.cancelAnimationFrame === 'function') window.cancelAnimationFrame(el.__tween);
+    el.__tween = 0;
+    if (!raf || prefersReducedMotion() || !isFinite(from) || !isFinite(to) || from === to) {
+      el.textContent = format(to);
+      return;
+    }
+    const now = function () {
+      return (window.performance && typeof window.performance.now === 'function') ? window.performance.now() : Date.now();
+    };
+    const start = now();
+    const duration = 620;
+    const step = function (stamp) {
+      const t = typeof stamp === 'number' ? stamp : now();
+      const progress = Math.max(0, Math.min(1, (t - start) / duration));
+      const eased = 1 - Math.pow(1 - progress, 3);
+      el.textContent = format(from + (to - from) * eased);
+      if (progress < 1) {
+        el.__tween = raf(step);
+      } else {
+        el.textContent = format(to);
+        el.__tween = 0;
+      }
+    };
+    el.__tween = raf(step);
+  }
+  function pulse(el) {
+    if (!el || typeof el.animate !== 'function' || prefersReducedMotion()) return;
+    el.animate(
+      [{ opacity: 0.45, transform: 'translateY(5px)' }, { opacity: 1, transform: 'translateY(0)' }],
+      { duration: 360, easing: 'cubic-bezier(0.16, 1, 0.3, 1)' }
+    );
+  }
   function cssVar(name, fallback) {
     try {
       const v = getComputedStyle(document.documentElement).getPropertyValue(name).trim();
@@ -117,9 +159,12 @@
 
   function renderTotal(key) {
     const cfg = ranges()[key], t = cfg.period.total;
+    const targetTokens = Number(t.tokens || 0);
+    const fromTokens = state.shownTokens === null ? 0 : state.shownTokens;
+    state.shownTokens = targetTokens;
     TU.setText('#total-kicker', cfg.kicker);
     TU.setText('#range-chip', cfg.chip);
-    TU.setText('#total-exact', TU.num(t.tokens));
+    animateNumber(TU.$('#total-exact'), fromTokens, targetTokens, function (v) { return TU.num(Math.round(v)); });
     TU.setText('#total-approx', '≈ ' + approx(t.tokens));
     TU.$('#total-facts').innerHTML =
       '<div class="fact"><b>' + TU.num(t.requests) + '</b><span>Requests</span></div>' +
@@ -129,6 +174,7 @@
     const info = TU.costInfo(t);
     TU.$('#cost-usd').textContent = info.label;
     TU.$('#cost-usd').className = 'cost-value ' + info.kind;
+    pulse(TU.$('#cost-usd'));
     TU.$('#cost-usd-note').textContent = usdNote(t, info);
     TU.$('#cost-usd-state').textContent = stateText(info);
     TU.$('#cost-usd-state').className = 'state-pill ' + info.kind;
@@ -136,6 +182,7 @@
 
     TU.$('#cost-pkr').textContent = pkrRaw(t, info);
     TU.$('#cost-pkr').className = 'cost-value ' + info.kind;
+    pulse(TU.$('#cost-pkr'));
     TU.$('#cost-pkr-note').textContent = pkrNote(t, info);
     TU.$('#cost-pkr-box').title = info.aria;
 
@@ -163,7 +210,7 @@
       const d = a.data;
       const share = total ? d.tokens / total * 100 : 0;
       const info = TU.costInfo(d);
-      return '<div class="app-row ' + a.cls + '">' +
+      return '<div class="app-row ' + a.cls + '" style="--i:' + idx + '">' +
         '<div class="app-top">' +
           '<span class="app-mark ' + a.cls + '" aria-hidden="true">' + a.mark + '</span>' +
           '<div class="app-id"><div class="app-name">' + a.name + ' <span class="rank-dot">#' + (idx + 1) + '</span></div>' +
@@ -392,13 +439,13 @@
         '</filter>' +
       '</defs>' +
       grid + vgrid +
-      '<path d="' + totalArea + '" fill="url(#cgTotal)"/>' +
-      '<path d="' + wbArea + '" fill="url(#cgWb)"/>' +
-      '<path d="' + smoothPath(total) + '" fill="none" stroke="url(#cgLine)" stroke-width="7" opacity="0.26" filter="url(#cgGlow)" vector-effect="non-scaling-stroke" stroke-linecap="round"/>' +
-      '<path d="' + smoothPath(wb) + '" fill="none" stroke="' + cAccent2 + '" stroke-opacity="0.5" stroke-width="1.1" vector-effect="non-scaling-stroke" stroke-linecap="round"/>' +
-      '<path d="' + smoothPath(total) + '" fill="none" stroke="url(#cgLine)" stroke-width="2.3" vector-effect="non-scaling-stroke" stroke-linecap="round"/>' +
-      '<circle cx="' + x(peakIdx).toFixed(1) + '" cy="' + y(peak.tokens).toFixed(1) + '" r="10" fill="' + cAccent + '" fill-opacity="0.2"/>' +
-      '<circle cx="' + x(peakIdx).toFixed(1) + '" cy="' + y(peak.tokens).toFixed(1) + '" r="3.5" fill="' + cAccent + '" stroke="' + cBg + '" stroke-width="1.5"/>' +
+      '<path class="chart-area total-area" d="' + totalArea + '" fill="url(#cgTotal)"/>' +
+      '<path class="chart-area wb-area" d="' + wbArea + '" fill="url(#cgWb)"/>' +
+      '<path class="chart-line glow" pathLength="1" d="' + smoothPath(total) + '" fill="none" stroke="url(#cgLine)" stroke-width="7" opacity="0.26" filter="url(#cgGlow)" vector-effect="non-scaling-stroke" stroke-linecap="round"/>' +
+      '<path class="chart-line wb-line" pathLength="1" d="' + smoothPath(wb) + '" fill="none" stroke="' + cAccent2 + '" stroke-opacity="0.5" stroke-width="1.1" vector-effect="non-scaling-stroke" stroke-linecap="round"/>' +
+      '<path class="chart-line main-line" pathLength="1" d="' + smoothPath(total) + '" fill="none" stroke="url(#cgLine)" stroke-width="2.3" vector-effect="non-scaling-stroke" stroke-linecap="round"/>' +
+      '<circle class="chart-peak" cx="' + x(peakIdx).toFixed(1) + '" cy="' + y(peak.tokens).toFixed(1) + '" r="10" fill="' + cAccent + '" fill-opacity="0.2"/>' +
+      '<circle class="chart-peak" cx="' + x(peakIdx).toFixed(1) + '" cy="' + y(peak.tokens).toFixed(1) + '" r="3.5" fill="' + cAccent + '" stroke="' + cBg + '" stroke-width="1.5"/>' +
       '<line id="chart-cross" x1="0" y1="0" x2="0" y2="' + H + '" stroke="' + cInk + '" stroke-opacity="0.4" stroke-width="1" stroke-dasharray="3 3" vector-effect="non-scaling-stroke" visibility="hidden"/>' +
       '<circle id="chart-dot" cx="0" cy="0" r="4.5" fill="' + cInk + '" stroke="' + cBg + '" stroke-width="1.5" visibility="hidden"/>' +
       '<rect id="chart-hit" x="0" y="0" width="' + W + '" height="' + H + '" fill="transparent"/>';
@@ -459,13 +506,15 @@
     const max = Math.max.apply(null, daily.map(function (d) { return d.tokens; }).concat([1]));
     const days = Math.round((last - first) / 86400000) + 1;
     let html = '';
+    let cellIndex = 0;
     for (let t = first; t <= last; t += 86400000) {
       const iso = new Date(t).toISOString().slice(0, 10);
       const d = byDate.get(iso);
       const ratio = d ? d.tokens / max : 0;
       const level = !d ? 0 : ratio > 0.75 ? 4 : ratio > 0.5 ? 3 : ratio > 0.25 ? 2 : 1;
       const label = d ? TU.dateMedium(iso) + ' · ' + TU.num(d.tokens) + ' tokens' : TU.dateMedium(iso) + ' · no usage';
-      html += '<i data-l="' + level + '" data-date="' + iso + '" data-tokens="' + (d ? d.tokens : 0) + '" data-req="' + (d ? d.requests : 0) + '" title="' + esc(label) + '"></i>';
+      html += '<i style="--i:' + cellIndex + '" data-l="' + level + '" data-date="' + iso + '" data-tokens="' + (d ? d.tokens : 0) + '" data-req="' + (d ? d.requests : 0) + '" title="' + esc(label) + '"></i>';
+      cellIndex += 1;
     }
     host.innerHTML = html;
     TU.setText('#heatmap-range', days + ' days · ' + daily.length + ' active');
@@ -492,17 +541,40 @@
     renderChart();
   }
 
+  function positionSegThumb() {
+    const seg = $('.seg');
+    if (!seg || typeof seg.querySelector !== 'function') return;
+    const thumb = seg.querySelector('.seg-thumb');
+    const active = seg.querySelector('button[aria-pressed="true"]');
+    if (!thumb || !thumb.style) return;
+    if (!active) {
+      thumb.style.opacity = '0';
+      return;
+    }
+    const left = Number(active.offsetLeft);
+    const width = Number(active.offsetWidth);
+    if (!isFinite(left) || !isFinite(width) || width <= 0) {
+      thumb.style.opacity = '0';
+      return;
+    }
+    thumb.style.opacity = '1';
+    thumb.style.width = width + 'px';
+    thumb.style.transform = 'translateX(' + left + 'px)';
+  }
+
   function selectRange(key) {
     if (!ranges()[key] || state.range === key) return;
     state.range = key;
     TU.$$('.seg button').forEach(function (b) {
       b.setAttribute('aria-pressed', String(b.dataset.range === key));
     });
+    positionSegThumb();
     renderRange();
   }
 
   function renderAll() {
     renderMeta();
+    positionSegThumb();
     renderRange();
     renderPeak();
     renderHeatmap();
@@ -513,6 +585,13 @@
   TU.$$('.seg button').forEach(function (b) {
     b.addEventListener('click', function () { selectRange(b.dataset.range); });
   });
+  if (window.addEventListener) {
+    window.addEventListener('resize', positionSegThumb);
+    window.addEventListener('load', positionSegThumb);
+  }
+  if (document.fonts && document.fonts.ready && typeof document.fonts.ready.then === 'function') {
+    document.fonts.ready.then(positionSegThumb, function () {});
+  }
 
   const fxBtn = $('#fx-btn');
   const fxPop = $('#fx-pop');
