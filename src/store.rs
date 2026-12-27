@@ -121,6 +121,21 @@ impl Store {
         Ok(events)
     }
 
+    /// Distinct `(model_name, model_key)` pairs currently stored.
+    pub fn models(&self) -> Result<Vec<(String, String)>> {
+        let mut stmt = self.conn.prepare(
+            "SELECT DISTINCT model_name, model_key
+             FROM usage_events
+             ORDER BY model_name, model_key",
+        )?;
+        let rows = stmt.query_map([], |row| Ok((row.get(0)?, row.get(1)?)))?;
+        let mut models = Vec::new();
+        for row in rows {
+            models.push(row?);
+        }
+        Ok(models)
+    }
+
     /// Distinct `(model_name, variant_key)` pairs currently stored.
     pub fn variants(&self) -> Result<Vec<(String, String)>> {
         let mut stmt = self.conn.prepare(

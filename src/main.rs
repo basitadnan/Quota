@@ -31,15 +31,15 @@ fn run() -> Result<()> {
         .events
         .iter()
         .filter(|event| outcome.prices.cost(event).is_none())
-        .map(|event| event.variant_key.as_str())
+        .map(|event| event.model_key.as_str())
         .collect();
     if !unpriced.is_empty() {
         println!(
-            "Unpriced variants (add rates to {}):",
+            "Unpriced models (add rates to {}):",
             paths.prices_path.display()
         );
-        for variant_key in unpriced {
-            println!("  {variant_key}");
+        for model_key in unpriced {
+            println!("  {model_key}");
         }
     }
 

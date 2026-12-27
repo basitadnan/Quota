@@ -73,9 +73,9 @@ pub fn refresh(paths: &AppPaths, rescan: bool) -> Result<RefreshOutcome> {
         store.upsert(&source_events)?;
     }
     let events = store.events()?;
-    let variants = store.variants()?;
+    let models = store.models()?;
     let stored_count = events.len();
-    let config_created = prices::ensure_config(&paths.prices_path, &variants)?;
+    let config_created = prices::ensure_config(&paths.prices_path, &models)?;
     let prices = PriceBook::load(&paths.prices_path)?;
 
     Ok(RefreshOutcome {
@@ -94,8 +94,8 @@ pub fn refresh(paths: &AppPaths, rescan: bool) -> Result<RefreshOutcome> {
 /// Ensures the editable prices file exists so the UI can open it.
 pub fn ensure_prices_file(paths: &AppPaths) -> Result<PathBuf> {
     let store = Store::open(&paths.database_path)?;
-    let variants = store.variants()?;
-    prices::ensure_config(&paths.prices_path, &variants)?;
+    let models = store.models()?;
+    prices::ensure_config(&paths.prices_path, &models)?;
     Ok(paths.prices_path.clone())
 }
 
