@@ -21,7 +21,6 @@ pub struct Metric {
     pub tokens: i64,
     pub cost_state: String,
     pub known_cost: f64,
-    pub coverage: f64,
 }
 
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize)]
@@ -65,7 +64,6 @@ pub struct VariantRow {
     pub variant_key: String,
     pub model_name: String,
     pub tool: String,
-    pub free_rule: bool,
     pub rates: BTreeMap<String, f64>,
 }
 
@@ -90,14 +88,6 @@ pub struct RangeInfo {
 }
 
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize)]
-pub struct UnpricedVariant {
-    pub variant_key: String,
-    pub tokens: i64,
-    pub requests: u64,
-    pub model_name: String,
-}
-
-#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize)]
 pub struct ScanInfo {
     pub opencode: usize,
     pub workbuddy: usize,
@@ -116,14 +106,6 @@ pub struct Meta {
     pub range: RangeInfo,
     pub last_event: String,
     pub active_days: usize,
-    pub variants_total: usize,
-    pub variants_free: usize,
-    pub variants_unknown: usize,
-    pub variants_partial: usize,
-    pub priced_tokens: i64,
-    pub unpriced_tokens: i64,
-    pub priced_share: f64,
-    pub unpriced_variants: Vec<UnpricedVariant>,
     pub warnings: Vec<String>,
     pub scanned: ScanInfo,
     pub database_path: Option<String>,
@@ -158,7 +140,6 @@ struct Accum {
     output: i64,
     reasoning: i64,
     known_cost: f64,
-    rated_tokens: i64,
     unpriced_tokens: i64,
 }
 
@@ -170,26 +151,14 @@ impl Accum {
         self.cache_write += event.cache_write;
         self.output += event.output;
         self.reasoning += event.reasoning;
-        let tokens = event.total_tokens();
         match cost {
-            Some(value) => {
-                self.known_cost += value;
-                self.rated_tokens += tokens;
-            }
-            None => self.unpriced_tokens += tokens,
+            Some(value) => self.known_cost += value,
+            None => self.unpriced_tokens += event.total_tokens(),
         }
     }
 
     fn tokens(&self) -> i64 {
         self.new_input + self.cache_read + self.cache_write + self.output + self.reasoning
-    }
-
-    fn coverage(&self) -> f64 {
-        let total = self.tokens();
-        if total <= 0 {
-            return 0.0;
-        }
-        ((self.rated_tokens as f64 / total as f64) * 1000.0).round() / 10.0
     }
 
     fn cost_state(&self) -> &'static str {
@@ -216,7 +185,6 @@ impl Accum {
             tokens: self.tokens(),
             cost_state: self.cost_state().to_string(),
             known_cost: self.known_cost,
-            coverage: self.coverage(),
         }
     }
 }
@@ -258,6 +226,7 @@ struct ModelAgg {
 
 #[derive(Debug, Clone, Default)]
 struct VariantAgg {
+    model_key: String,
     model_name: String,
     tool: String,
     accum: Accum,
@@ -327,6 +296,9 @@ pub fn build(
         }
 
         let variant = variants.entry(event.variant_key.clone()).or_default();
+        if variant.model_key.is_empty() {
+            variant.model_key = event.model_key.clone();
+        }
         if variant.model_name.is_empty() {
             variant.model_name = event.model_name.clone();
         }
@@ -386,16 +358,12 @@ pub fn build(
     let mut variant_rows: Vec<VariantRow> = variants
         .into_iter()
         .filter(|(_, variant)| variant.accum.tokens() > 0)
-        .map(|(variant_key, variant)| {
-            let free_rule = variant_key.to_ascii_lowercase().contains("free");
-            VariantRow {
-                metric: variant.accum.metric(),
-                rates: prices.rates_for(&variant_key),
-                variant_key,
-                model_name: variant.model_name,
-                tool: variant.tool,
-                free_rule,
-            }
+        .map(|(variant_key, variant)| VariantRow {
+            metric: variant.accum.metric(),
+            rates: prices.rates_for(&variant.model_key),
+            variant_key,
+            model_name: variant.model_name,
+            tool: variant.tool,
         })
         .collect();
     variant_rows.sort_by(|a, b| {
@@ -404,18 +372,6 @@ pub fn build(
             .cmp(&a.metric.tokens)
             .then_with(|| a.variant_key.cmp(&b.variant_key))
     });
-
-    let unpriced_variants: Vec<UnpricedVariant> = variant_rows
-        .iter()
-        .filter(|variant| variant.metric.cost_state == "unknown" || variant.metric.cost_state == "partial")
-        .filter(|variant| variant.metric.coverage < 100.0)
-        .map(|variant| UnpricedVariant {
-            variant_key: variant.variant_key.clone(),
-            tokens: variant.metric.tokens,
-            requests: variant.metric.requests,
-            model_name: variant.model_name.clone(),
-        })
-        .collect();
 
     let range = date_range(&days);
     let active_days = daily.len();
@@ -439,7 +395,6 @@ pub fn build(
         None => "No events yet".to_string(),
     };
 
-    let all_metric = all_agg.total.metric();
     let meta = Meta {
         app: "token-usage".to_string(),
         title: "AI Token Usage".to_string(),
@@ -451,23 +406,6 @@ pub fn build(
         range,
         last_event,
         active_days,
-        variants_total: variant_rows.len(),
-        variants_free: variant_rows
-            .iter()
-            .filter(|variant| variant.metric.cost_state == "free")
-            .count(),
-        variants_unknown: variant_rows
-            .iter()
-            .filter(|variant| variant.metric.cost_state == "unknown")
-            .count(),
-        variants_partial: variant_rows
-            .iter()
-            .filter(|variant| variant.metric.cost_state == "partial")
-            .count(),
-        priced_tokens: all_agg.total.rated_tokens,
-        unpriced_tokens: all_agg.total.unpriced_tokens,
-        priced_share: all_metric.coverage,
-        unpriced_variants,
         warnings: info.warnings.clone(),
         scanned: info.scanned.clone(),
         database_path: info.database_path.clone(),
@@ -667,16 +605,16 @@ mod tests {
     }
 
     #[test]
-    fn classifies_free_known_partial_and_unknown_costs() {
+    fn prices_all_variants_by_model_and_handles_unknown_models() {
         let day = local_date(2026, 12, 24);
         let prices = PriceBook::from_toml(
-            r#"[rates."wb/free"]
+            r#"[rates."free-model"]
 input = 0.0
 cache_read = 0.0
 cache_write = 0.0
 output = 0.0
 
-[rates."wb/paid"]
+[rates."paid-model"]
 input = 1.0
 cache_read = 0.0
 output = 2.0
@@ -713,8 +651,8 @@ output = 2.0
                 "workbuddy",
                 "unpriced",
                 day,
-                "paid-model",
-                "Paid Model",
+                "unknown-model",
+                "Unknown Model",
                 "wb/unpriced",
                 1_000_000,
                 0,
@@ -726,8 +664,6 @@ output = 2.0
         let snapshot = build(&events, &prices, today, &BuildInfo::default());
         assert_eq!(snapshot.periods.all.total.cost_state, "partial");
         assert_eq!(snapshot.periods.all.total.known_cost, 2.0);
-        // 1,501,000 rated tokens (free + paid) / 2,501,000 total = 60.0%.
-        assert_eq!(snapshot.periods.all.total.coverage, 60.0);
 
         let free = snapshot
             .variants
@@ -735,8 +671,6 @@ output = 2.0
             .find(|variant| variant.variant_key == "wb/free")
             .unwrap();
         assert_eq!(free.metric.cost_state, "free");
-        assert_eq!(free.metric.coverage, 100.0);
-        assert!(free.free_rule);
 
         let paid = snapshot
             .variants
@@ -753,8 +687,8 @@ output = 2.0
             .find(|variant| variant.variant_key == "wb/unpriced")
             .unwrap();
         assert_eq!(unpriced.metric.cost_state, "unknown");
-        assert_eq!(unpriced.metric.coverage, 0.0);
-        assert!(!unpriced.free_rule);
+        assert_eq!(unpriced.metric.known_cost, 0.0);
+        assert!(unpriced.rates.is_empty());
 
         let only_free = build(&events[..1], &prices, today, &BuildInfo::default());
         assert_eq!(only_free.periods.all.total.cost_state, "free");
@@ -778,15 +712,11 @@ output = 0.0
 
         assert_eq!(snapshot.periods.all.total.tokens, 0);
         assert_eq!(snapshot.periods.all.total.cost_state, "unknown");
-        assert_eq!(snapshot.periods.all.total.coverage, 0.0);
         assert!(snapshot.models.is_empty());
         assert!(snapshot.daily.is_empty());
         assert!(snapshot.variants.is_empty());
         assert!(snapshot.peak.is_none());
         assert_eq!(snapshot.meta.active_days, 0);
-        assert_eq!(snapshot.meta.variants_total, 0);
-        assert_eq!(snapshot.meta.priced_tokens, 0);
-        assert_eq!(snapshot.meta.unpriced_tokens, 0);
         assert_eq!(snapshot.meta.last_event, "No events yet");
         assert!(snapshot.meta.range.opencode.is_none());
         assert!(snapshot.meta.range.workbuddy.is_none());
@@ -848,16 +778,9 @@ output = 0.0
         assert_eq!(model.variants.len(), 2);
         assert_eq!(model.tool_tokens.opencode, 900);
         assert_eq!(model.tool_tokens.workbuddy, 100);
-        assert_eq!(model.metric.coverage, 10.0);
-        assert_eq!(snapshot.meta.variants_total, 2);
-        assert_eq!(snapshot.meta.variants_free, 1);
-        assert_eq!(snapshot.meta.variants_unknown, 1);
-        assert_eq!(snapshot.meta.variants_partial, 0);
-        assert_eq!(snapshot.meta.priced_tokens, 100);
-        assert_eq!(snapshot.meta.unpriced_tokens, 900);
-        assert_eq!(snapshot.meta.priced_share, 10.0);
-        assert_eq!(snapshot.meta.unpriced_variants.len(), 1);
-        assert_eq!(snapshot.meta.unpriced_variants[0].variant_key, "oc/hy4-paid");
+        // Built-in HY4 rate applies to both the free-tagged and paid variants.
+        assert_eq!(model.metric.cost_state, "known");
+        assert!((model.metric.known_cost - 0.000834).abs() < 1e-9);
         assert_eq!(snapshot.meta.warnings, vec!["OpenCode source unavailable"]);
         assert_eq!(snapshot.meta.scanned.stored, 27);
         assert_eq!(snapshot.meta.database_path.as_deref(), Some("usage.db"));
@@ -876,5 +799,7 @@ output = 0.0
         assert_eq!(value["daily"][0]["date"], "2026-12-23");
         assert_eq!(value["daily"][0]["tokens"], 900);
         assert!(value["models"][0].get("metric").is_none());
+        assert!(value["meta"].get("priced_tokens").is_none());
+        assert!(value["meta"].get("unpriced_variants").is_none());
     }
 }

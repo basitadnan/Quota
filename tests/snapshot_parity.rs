@@ -21,7 +21,7 @@ fn event(id: &str, variant: &str, tokens: i64) -> UsageEvent {
 }
 
 #[test]
-fn frozen_snapshot_shape_and_cost_integrity() {
+fn frozen_snapshot_shape_and_model_cost_estimates() {
     let today = NaiveDate::from_ymd_opt(2026, 12, 24).unwrap();
     let events = vec![
         event("free-1", "workbuddy/hy4flash-free", 400),
@@ -56,9 +56,11 @@ output = 0.0
 
     assert_eq!(value["periods"]["all"]["total"]["tokens"], 1000);
     assert_eq!(value["periods"]["all"]["total"]["requests"], 3);
-    assert_eq!(value["periods"]["all"]["total"]["cost_state"], "partial");
-    assert_eq!(value["periods"]["all"]["total"]["known_cost"], 0.0);
-    assert_eq!(value["periods"]["all"]["total"]["coverage"], 60.0);
+    // Built-in HY4 Flash model rate prices free-tagged and paid variants alike.
+    assert_eq!(value["periods"]["all"]["total"]["cost_state"], "known");
+    let cost = value["periods"]["all"]["total"]["known_cost"].as_f64().unwrap();
+    assert!((cost - 0.00008925).abs() < 1e-12, "cost={cost}");
+    assert!(value["periods"]["all"]["total"].get("coverage").is_none());
     assert_eq!(value["models"][0]["model_name"], "HY4 Flash");
     assert_eq!(value["models"][0]["tokens"], 1000);
     assert_eq!(value["peak"]["tokens"], 1000);
@@ -66,14 +68,14 @@ output = 0.0
     assert_eq!(value["meta"]["warnings"], json!(["source missing"]));
     assert_eq!(value["today"], "2026-12-24");
     assert_eq!(value["variants"].as_array().unwrap().len(), 2);
+    assert!(value["meta"].get("priced_tokens").is_none());
 
-    // Cost integrity: free variants are "free", never a fake $0 estimate; unpriced
-    // paid variants keep the row partial/unknown with zero known cost.
     for row in value["variants"].as_array().unwrap() {
         let cost_state = row["cost_state"].as_str().unwrap();
-        assert!(matches!(cost_state, "free" | "known" | "partial" | "unknown"));
-        if cost_state == "unknown" {
-            assert_eq!(row["known_cost"], 0.0);
-        }
+        assert_eq!(cost_state, "known");
+        assert!(row["known_cost"].as_f64().unwrap() > 0.0);
+        assert_eq!(row["rates"]["input"], 0.07);
+        assert_eq!(row["rates"]["output"], 0.281);
+        assert!(row.get("free_rule").is_none());
     }
 }

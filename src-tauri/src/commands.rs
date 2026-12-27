@@ -324,7 +324,9 @@ mod tests {
 
         let seeded = snapshot_value(&paths, true).unwrap();
         assert_eq!(seeded["periods"]["all"]["total"]["tokens"], 600);
-        assert_eq!(seeded["periods"]["all"]["total"]["cost_state"], "free");
+        assert_eq!(seeded["periods"]["all"]["total"]["cost_state"], "known");
+        let cost = seeded["periods"]["all"]["total"]["known_cost"].as_f64().unwrap();
+        assert!((cost - 0.0000363).abs() < 1e-12, "cost={cost}");
         assert_eq!(seeded["models"][0]["model_name"], "HY4 Flash");
         assert_eq!(seeded["peak"]["tokens"], 600);
         assert_eq!(seeded["daily"].as_array().unwrap().len(), 1);

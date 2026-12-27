@@ -48,7 +48,7 @@ pub fn export(
 pub fn models_csv(snapshot: &Snapshot) -> String {
     let all_tokens = snapshot.periods.all.total.tokens;
     let mut out = String::from(
-        "rank,model,model_key,tokens,share_pct,requests,coverage_pct,cost_state,known_cost_usd,opencode_tokens,workbuddy_tokens,variants\n",
+        "rank,model,model_key,tokens,share_pct,requests,cost_state,known_cost_usd,opencode_tokens,workbuddy_tokens,variants\n",
     );
     for (index, model) in snapshot.models.iter().enumerate() {
         let share = if all_tokens > 0 {
@@ -58,14 +58,13 @@ pub fn models_csv(snapshot: &Snapshot) -> String {
         };
         let variants = model.variants.join(";");
         out.push_str(&format!(
-            "{},{},{},{},{:.2},{},{:.1},{},{:.6},{},{},{}\n",
+            "{},{},{},{},{:.2},{},{},{:.6},{},{},{}\n",
             index + 1,
             csv_field(&model.model_name),
             csv_field(&model.model_key),
             model.metric.tokens,
             share,
             model.metric.requests,
-            model.metric.coverage,
             csv_field(&model.metric.cost_state),
             model.metric.known_cost,
             model.tool_tokens.opencode,
@@ -146,8 +145,8 @@ mod tests {
         let csv = export(&dir, "csv", &snapshot, now).unwrap();
         assert!(csv.path.ends_with("token-usage-models-20261224-152005.csv"));
         let body = fs::read_to_string(&csv.path).unwrap();
-        assert!(body.starts_with("rank,model,model_key,tokens,share_pct,requests,coverage_pct,cost_state,known_cost_usd,opencode_tokens,workbuddy_tokens,variants\n"));
-        assert!(body.contains("1,\"Model, \"\"Quoted\"\"\",\"model,with-comma\",600,100.00,1,0.0,unknown,0.000000,0,600,workbuddy/model-free"));
+        assert!(body.starts_with("rank,model,model_key,tokens,share_pct,requests,cost_state,known_cost_usd,opencode_tokens,workbuddy_tokens,variants\n"));
+        assert!(body.contains("1,\"Model, \"\"Quoted\"\"\",\"model,with-comma\",600,100.00,1,unknown,0.000000,0,600,workbuddy/model-free"));
         assert!(csv.bytes > 100);
         let _ = fs::remove_dir_all(&dir);
     }

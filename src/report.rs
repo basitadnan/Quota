@@ -98,7 +98,7 @@ pub fn render(events: &[UsageEvent], prices: &PriceBook, today: NaiveDate, offse
     out.push_str(&format!(
         "TOKEN USAGE  (local time UTC{offset}, today {today})\n"
     ));
-    out.push_str("Estimated cost is read from prices.toml; unknown means a used token category has no configured rate.\n");
+    out.push_str("Estimated cost uses built-in model list prices overridden by prices.toml; unknown means no rate is available for that model.\n");
     out.push_str("Total = new input + cache read + cache write + output (excluding reasoning) + reasoning.\n\n");
 
     let headers = [
