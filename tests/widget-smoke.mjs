@@ -85,10 +85,10 @@ widget.applySnapshot(sandbox.TOKEN_USAGE);
 
 assert.equal(getEl('#today-tokens').textContent, '405,726');
 assert.ok(getEl('#today-date').textContent.includes('24 Dec'));
-assert.equal(getEl('#cost-usd').textContent, 'Unknown');
-assert.equal(getEl('#cost-pkr').textContent, 'Unknown');
-assert.ok(getEl('#cost-usd').className.includes('unknown'));
-assert.ok(!getEl('#cost-usd').textContent.includes('$0'), 'partial cost must never show $0');
+assert.equal(getEl('#cost-usd').textContent, '$0.1503');
+assert.equal(getEl('#cost-pkr').textContent, 'PKR 41.85');
+assert.equal(getEl('#cost-note').textContent, 'FX 278.5');
+assert.ok(getEl('#cost-usd').className.includes('known'));
 assert.equal(getEl('#opencode-tokens').textContent, '129.83K');
 assert.equal(getEl('#workbuddy-tokens').textContent, '275.89K');
 assert.equal(getEl('#opencode-share').textContent, '32.0%');
@@ -115,7 +115,7 @@ function todaySnapshot(total) {
 widget.applySnapshot(todaySnapshot({ tokens: 30, cost_state: 'free', known_cost: 0 }));
 assert.equal(getEl('#cost-usd').textContent, 'Free');
 assert.equal(getEl('#cost-pkr').textContent, 'Free');
-assert.equal(getEl('#cost-note').textContent, 'configured free');
+assert.equal(getEl('#cost-note').textContent, 'zero model rate');
 assert.equal(getEl('#top-model').textContent, 'Test Model');
 
 widget.applySnapshot(todaySnapshot({ tokens: 30, cost_state: 'known', known_cost: 2 }));

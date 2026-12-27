@@ -10,9 +10,8 @@ window.TOKEN_USAGE = {
         "output": 10387,
         "reasoning": 10386,
         "tokens": 129832,
-        "cost_state": "partial",
-        "known_cost": 0,
-        "coverage": 42.5
+        "cost_state": "known",
+        "known_cost": 0.048081
       },
       "workbuddy": {
         "requests": 13,
@@ -22,9 +21,8 @@ window.TOKEN_USAGE = {
         "output": 22072,
         "reasoning": 22071,
         "tokens": 275894,
-        "cost_state": "partial",
-        "known_cost": 0,
-        "coverage": 42.5
+        "cost_state": "known",
+        "known_cost": 0.102172
       },
       "total": {
         "requests": 19,
@@ -34,9 +32,8 @@ window.TOKEN_USAGE = {
         "output": 32458,
         "reasoning": 32458,
         "tokens": 405726,
-        "cost_state": "partial",
-        "known_cost": 0,
-        "coverage": 42.5
+        "cost_state": "known",
+        "known_cost": 0.150253
       }
     },
     "month": {
@@ -48,9 +45,8 @@ window.TOKEN_USAGE = {
         "output": 269311,
         "reasoning": 269312,
         "tokens": 3366392,
-        "cost_state": "partial",
-        "known_cost": 0,
-        "coverage": 42.5
+        "cost_state": "known",
+        "known_cost": 1.246681
       },
       "workbuddy": {
         "requests": 322,
@@ -60,9 +56,8 @@ window.TOKEN_USAGE = {
         "output": 572286,
         "reasoning": 572287,
         "tokens": 7153581,
-        "cost_state": "partial",
-        "known_cost": 0,
-        "coverage": 42.5
+        "cost_state": "known",
+        "known_cost": 2.649196
       },
       "total": {
         "requests": 473,
@@ -72,9 +67,8 @@ window.TOKEN_USAGE = {
         "output": 841598,
         "reasoning": 841597,
         "tokens": 10519973,
-        "cost_state": "partial",
-        "known_cost": 0,
-        "coverage": 42.5
+        "cost_state": "known",
+        "known_cost": 3.895876
       }
     },
     "all": {
@@ -86,9 +80,8 @@ window.TOKEN_USAGE = {
         "output": 320000,
         "reasoning": 320000,
         "tokens": 4000000,
-        "cost_state": "partial",
-        "known_cost": 0,
-        "coverage": 42.5
+        "cost_state": "known",
+        "known_cost": 1.90016
       },
       "workbuddy": {
         "requests": 260,
@@ -98,9 +91,8 @@ window.TOKEN_USAGE = {
         "output": 667654,
         "reasoning": 667655,
         "tokens": 8345678,
-        "cost_state": "partial",
-        "known_cost": 1.25,
-        "coverage": 65
+        "cost_state": "known",
+        "known_cost": 2.671832
       },
       "total": {
         "requests": 420,
@@ -110,9 +102,8 @@ window.TOKEN_USAGE = {
         "output": 987654,
         "reasoning": 987655,
         "tokens": 12345678,
-        "cost_state": "partial",
-        "known_cost": 1.25,
-        "coverage": 59.5
+        "cost_state": "known",
+        "known_cost": 4.571992
       }
     }
   },
@@ -125,9 +116,8 @@ window.TOKEN_USAGE = {
       "output": 560000,
       "reasoning": 560000,
       "tokens": 7000000,
-      "cost_state": "partial",
-      "known_cost": 0,
-      "coverage": 28.6,
+      "cost_state": "known",
+      "known_cost": 1.62624,
       "model_key": "deepseek-v4.1-flash",
       "model_name": "DeepSeek V4.1 Flash",
       "tool_tokens": {
@@ -148,8 +138,7 @@ window.TOKEN_USAGE = {
       "reasoning": 267655,
       "tokens": 3345678,
       "cost_state": "known",
-      "known_cost": 1.25,
-      "coverage": 100,
+      "known_cost": 0.185752,
       "model_key": "hy4-flash",
       "model_name": "HY4 Flash",
       "tool_tokens": {
@@ -169,18 +158,17 @@ window.TOKEN_USAGE = {
       "output": 160000,
       "reasoning": 160000,
       "tokens": 2000000,
-      "cost_state": "free",
-      "known_cost": 0,
-      "coverage": 100,
-      "model_key": "qwen-coder-free",
-      "model_name": "Qwen Coder",
+      "cost_state": "known",
+      "known_cost": 2.76,
+      "model_key": "qwen3.8-max",
+      "model_name": "Qwen3.8 Max",
       "tool_tokens": {
         "opencode": 1000000,
         "workbuddy": 1000000
       },
       "variants": [
-        "opencode/opencode/qwen-coder-free",
-        "workbuddy/qwen-coder-free"
+        "opencode/opencode/qwen3.8-max",
+        "workbuddy/qwen3.8-max"
       ]
     }
   ],
@@ -193,9 +181,8 @@ window.TOKEN_USAGE = {
       "output": 21638,
       "reasoning": 21638,
       "tokens": 270475,
-      "cost_state": "partial",
-      "known_cost": 0,
-      "coverage": 42.5,
+      "cost_state": "known",
+      "known_cost": 0.100165,
       "date": "2026-11-25",
       "opencode": 86552,
       "workbuddy": 183923
@@ -208,9 +195,8 @@ window.TOKEN_USAGE = {
       "output": 48686,
       "reasoning": 48685,
       "tokens": 608569,
-      "cost_state": "partial",
-      "known_cost": 0,
-      "coverage": 42.5,
+      "cost_state": "known",
+      "known_cost": 0.225372,
       "date": "2026-11-26",
       "opencode": 194742,
       "workbuddy": 413827
@@ -223,9 +209,8 @@ window.TOKEN_USAGE = {
       "output": 27048,
       "reasoning": 27047,
       "tokens": 338094,
-      "cost_state": "partial",
-      "known_cost": 0,
-      "coverage": 42.5,
+      "cost_state": "known",
+      "known_cost": 0.125207,
       "date": "2026-11-27",
       "opencode": 108190,
       "workbuddy": 229904
@@ -238,9 +223,8 @@ window.TOKEN_USAGE = {
       "output": 5409,
       "reasoning": 5410,
       "tokens": 67618,
-      "cost_state": "partial",
-      "known_cost": 0,
-      "coverage": 42.5,
+      "cost_state": "known",
+      "known_cost": 0.025041,
       "date": "2026-11-28",
       "opencode": 21638,
       "workbuddy": 45980
@@ -253,9 +237,8 @@ window.TOKEN_USAGE = {
       "output": 32457,
       "reasoning": 32457,
       "tokens": 405712,
-      "cost_state": "partial",
-      "known_cost": 0,
-      "coverage": 42.5,
+      "cost_state": "known",
+      "known_cost": 0.150248,
       "date": "2026-11-29",
       "opencode": 129828,
       "workbuddy": 275884
@@ -268,9 +251,8 @@ window.TOKEN_USAGE = {
       "output": 10819,
       "reasoning": 10819,
       "tokens": 135237,
-      "cost_state": "partial",
-      "known_cost": 0,
-      "coverage": 42.5,
+      "cost_state": "known",
+      "known_cost": 0.050083,
       "date": "2026-11-30",
       "opencode": 43276,
       "workbuddy": 91961
@@ -283,9 +265,8 @@ window.TOKEN_USAGE = {
       "output": 37866,
       "reasoning": 37867,
       "tokens": 473331,
-      "cost_state": "partial",
-      "known_cost": 0,
-      "coverage": 42.5,
+      "cost_state": "known",
+      "known_cost": 0.175289,
       "date": "2026-12-01",
       "opencode": 151466,
       "workbuddy": 321865
@@ -298,9 +279,8 @@ window.TOKEN_USAGE = {
       "output": 16228,
       "reasoning": 16229,
       "tokens": 202856,
-      "cost_state": "partial",
-      "known_cost": 0,
-      "coverage": 42.5,
+      "cost_state": "known",
+      "known_cost": 0.075124,
       "date": "2026-12-02",
       "opencode": 64914,
       "workbuddy": 137942
@@ -313,9 +293,8 @@ window.TOKEN_USAGE = {
       "output": 43276,
       "reasoning": 43276,
       "tokens": 540950,
-      "cost_state": "partial",
-      "known_cost": 0,
-      "coverage": 42.5,
+      "cost_state": "known",
+      "known_cost": 0.200331,
       "date": "2026-12-03",
       "opencode": 173104,
       "workbuddy": 367846
@@ -328,9 +307,8 @@ window.TOKEN_USAGE = {
       "output": 21638,
       "reasoning": 21638,
       "tokens": 270475,
-      "cost_state": "partial",
-      "known_cost": 0,
-      "coverage": 42.5,
+      "cost_state": "known",
+      "known_cost": 0.100165,
       "date": "2026-12-04",
       "opencode": 86552,
       "workbuddy": 183923
@@ -343,9 +321,8 @@ window.TOKEN_USAGE = {
       "output": 48686,
       "reasoning": 48685,
       "tokens": 608569,
-      "cost_state": "partial",
-      "known_cost": 0,
-      "coverage": 42.5,
+      "cost_state": "known",
+      "known_cost": 0.225372,
       "date": "2026-12-05",
       "opencode": 194742,
       "workbuddy": 413827
@@ -358,9 +335,8 @@ window.TOKEN_USAGE = {
       "output": 27048,
       "reasoning": 27047,
       "tokens": 338094,
-      "cost_state": "partial",
-      "known_cost": 0,
-      "coverage": 42.5,
+      "cost_state": "known",
+      "known_cost": 0.125207,
       "date": "2026-12-06",
       "opencode": 108190,
       "workbuddy": 229904
@@ -373,9 +349,8 @@ window.TOKEN_USAGE = {
       "output": 5409,
       "reasoning": 5410,
       "tokens": 67618,
-      "cost_state": "partial",
-      "known_cost": 0,
-      "coverage": 42.5,
+      "cost_state": "known",
+      "known_cost": 0.025041,
       "date": "2026-12-07",
       "opencode": 21638,
       "workbuddy": 45980
@@ -388,9 +363,8 @@ window.TOKEN_USAGE = {
       "output": 32457,
       "reasoning": 32457,
       "tokens": 405712,
-      "cost_state": "partial",
-      "known_cost": 0,
-      "coverage": 42.5,
+      "cost_state": "known",
+      "known_cost": 0.150248,
       "date": "2026-12-08",
       "opencode": 129828,
       "workbuddy": 275884
@@ -403,9 +377,8 @@ window.TOKEN_USAGE = {
       "output": 10819,
       "reasoning": 10819,
       "tokens": 135237,
-      "cost_state": "partial",
-      "known_cost": 0,
-      "coverage": 42.5,
+      "cost_state": "known",
+      "known_cost": 0.050083,
       "date": "2026-12-09",
       "opencode": 43276,
       "workbuddy": 91961
@@ -418,9 +391,8 @@ window.TOKEN_USAGE = {
       "output": 37866,
       "reasoning": 37867,
       "tokens": 473331,
-      "cost_state": "partial",
-      "known_cost": 0,
-      "coverage": 42.5,
+      "cost_state": "known",
+      "known_cost": 0.175289,
       "date": "2026-12-10",
       "opencode": 151466,
       "workbuddy": 321865
@@ -433,9 +405,8 @@ window.TOKEN_USAGE = {
       "output": 16228,
       "reasoning": 16229,
       "tokens": 202856,
-      "cost_state": "partial",
-      "known_cost": 0,
-      "coverage": 42.5,
+      "cost_state": "known",
+      "known_cost": 0.075124,
       "date": "2026-12-11",
       "opencode": 64914,
       "workbuddy": 137942
@@ -448,9 +419,8 @@ window.TOKEN_USAGE = {
       "output": 43276,
       "reasoning": 43276,
       "tokens": 540950,
-      "cost_state": "partial",
-      "known_cost": 0,
-      "coverage": 42.5,
+      "cost_state": "known",
+      "known_cost": 0.200331,
       "date": "2026-12-12",
       "opencode": 173104,
       "workbuddy": 367846
@@ -463,9 +433,8 @@ window.TOKEN_USAGE = {
       "output": 21638,
       "reasoning": 21638,
       "tokens": 270475,
-      "cost_state": "partial",
-      "known_cost": 0,
-      "coverage": 42.5,
+      "cost_state": "known",
+      "known_cost": 0.100165,
       "date": "2026-12-13",
       "opencode": 86552,
       "workbuddy": 183923
@@ -478,9 +447,8 @@ window.TOKEN_USAGE = {
       "output": 48686,
       "reasoning": 48685,
       "tokens": 608569,
-      "cost_state": "partial",
-      "known_cost": 0,
-      "coverage": 42.5,
+      "cost_state": "known",
+      "known_cost": 0.225372,
       "date": "2026-12-14",
       "opencode": 194742,
       "workbuddy": 413827
@@ -493,9 +461,8 @@ window.TOKEN_USAGE = {
       "output": 27048,
       "reasoning": 27047,
       "tokens": 338094,
-      "cost_state": "partial",
-      "known_cost": 0,
-      "coverage": 42.5,
+      "cost_state": "known",
+      "known_cost": 0.125207,
       "date": "2026-12-15",
       "opencode": 108190,
       "workbuddy": 229904
@@ -508,9 +475,8 @@ window.TOKEN_USAGE = {
       "output": 160000,
       "reasoning": 160000,
       "tokens": 2000000,
-      "cost_state": "partial",
-      "known_cost": 0,
-      "coverage": 14.1,
+      "cost_state": "known",
+      "known_cost": 0.740663,
       "date": "2026-12-16",
       "opencode": 640000,
       "workbuddy": 1360000
@@ -523,9 +489,8 @@ window.TOKEN_USAGE = {
       "output": 32457,
       "reasoning": 32457,
       "tokens": 405712,
-      "cost_state": "partial",
-      "known_cost": 0,
-      "coverage": 42.5,
+      "cost_state": "known",
+      "known_cost": 0.150248,
       "date": "2026-12-17",
       "opencode": 129828,
       "workbuddy": 275884
@@ -538,9 +503,8 @@ window.TOKEN_USAGE = {
       "output": 10819,
       "reasoning": 10819,
       "tokens": 135237,
-      "cost_state": "partial",
-      "known_cost": 0,
-      "coverage": 42.5,
+      "cost_state": "known",
+      "known_cost": 0.050083,
       "date": "2026-12-18",
       "opencode": 43276,
       "workbuddy": 91961
@@ -553,9 +517,8 @@ window.TOKEN_USAGE = {
       "output": 37866,
       "reasoning": 37867,
       "tokens": 473331,
-      "cost_state": "partial",
-      "known_cost": 0,
-      "coverage": 42.5,
+      "cost_state": "known",
+      "known_cost": 0.175289,
       "date": "2026-12-19",
       "opencode": 151466,
       "workbuddy": 321865
@@ -568,9 +531,8 @@ window.TOKEN_USAGE = {
       "output": 16228,
       "reasoning": 16229,
       "tokens": 202856,
-      "cost_state": "partial",
-      "known_cost": 0,
-      "coverage": 42.5,
+      "cost_state": "known",
+      "known_cost": 0.075124,
       "date": "2026-12-20",
       "opencode": 64914,
       "workbuddy": 137942
@@ -583,9 +545,8 @@ window.TOKEN_USAGE = {
       "output": 43276,
       "reasoning": 43276,
       "tokens": 540950,
-      "cost_state": "partial",
-      "known_cost": 0,
-      "coverage": 42.5,
+      "cost_state": "known",
+      "known_cost": 0.200331,
       "date": "2026-12-21",
       "opencode": 173104,
       "workbuddy": 367846
@@ -598,9 +559,8 @@ window.TOKEN_USAGE = {
       "output": 21638,
       "reasoning": 21638,
       "tokens": 270475,
-      "cost_state": "partial",
-      "known_cost": 0,
-      "coverage": 42.5,
+      "cost_state": "known",
+      "known_cost": 0.100165,
       "date": "2026-12-22",
       "opencode": 86552,
       "workbuddy": 183923
@@ -613,9 +573,8 @@ window.TOKEN_USAGE = {
       "output": 48686,
       "reasoning": 48685,
       "tokens": 608569,
-      "cost_state": "partial",
-      "known_cost": 0,
-      "coverage": 42.5,
+      "cost_state": "known",
+      "known_cost": 0.225372,
       "date": "2026-12-23",
       "opencode": 194742,
       "workbuddy": 413827
@@ -628,9 +587,8 @@ window.TOKEN_USAGE = {
       "output": 32458,
       "reasoning": 32458,
       "tokens": 405726,
-      "cost_state": "partial",
-      "known_cost": 0,
-      "coverage": 42.5,
+      "cost_state": "known",
+      "known_cost": 0.150253,
       "date": "2026-12-24",
       "opencode": 129832,
       "workbuddy": 275894
@@ -644,9 +602,8 @@ window.TOKEN_USAGE = {
     "output": 160000,
     "reasoning": 160000,
     "tokens": 2000000,
-    "cost_state": "partial",
-    "known_cost": 0,
-    "coverage": 14.1,
+    "cost_state": "known",
+    "known_cost": 0.740663,
     "date": "2026-12-16",
     "opencode": 640000,
     "workbuddy": 1360000
@@ -660,14 +617,17 @@ window.TOKEN_USAGE = {
       "output": 400000,
       "reasoning": 400000,
       "tokens": 5000000,
-      "cost_state": "unknown",
-      "known_cost": 0,
-      "coverage": 0,
+      "cost_state": "known",
+      "known_cost": 1.1616,
       "variant_key": "workbuddy/deepseek-v4.1-flash",
       "model_name": "DeepSeek V4.1 Flash",
       "tool": "workbuddy",
-      "free_rule": false,
-      "rates": {}
+      "rates": {
+        "input": 0.3,
+        "cache_read": 0.006,
+        "cache_write": 0.0,
+        "output": 1.2
+      }
     },
     {
       "requests": 70,
@@ -677,18 +637,16 @@ window.TOKEN_USAGE = {
       "output": 160000,
       "reasoning": 160000,
       "tokens": 2000000,
-      "cost_state": "free",
-      "known_cost": 0,
-      "coverage": 100,
+      "cost_state": "known",
+      "known_cost": 0.46464,
       "variant_key": "opencode/opencode/deepseek-v4.1-flash-free",
       "model_name": "DeepSeek V4.1 Flash",
       "tool": "opencode",
-      "free_rule": true,
       "rates": {
-        "input": 0,
-        "cache_read": 0,
-        "cache_write": 0,
-        "output": 0
+        "input": 0.3,
+        "cache_read": 0.006,
+        "cache_write": 0.0,
+        "output": 1.2
       }
     },
     {
@@ -700,17 +658,15 @@ window.TOKEN_USAGE = {
       "reasoning": 187655,
       "tokens": 2345678,
       "cost_state": "known",
-      "known_cost": 1.25,
-      "coverage": 100,
+      "known_cost": 0.130232,
       "variant_key": "workbuddy/hy4-flash",
       "model_name": "HY4 Flash",
       "tool": "workbuddy",
-      "free_rule": false,
       "rates": {
-        "input": 1,
-        "cache_read": 0.1,
-        "cache_write": 0,
-        "output": 2
+        "input": 0.07,
+        "cache_read": 0.003,
+        "cache_write": 0.0,
+        "output": 0.281
       }
     },
     {
@@ -721,18 +677,16 @@ window.TOKEN_USAGE = {
       "output": 80000,
       "reasoning": 80000,
       "tokens": 1000000,
-      "cost_state": "free",
-      "known_cost": 0,
-      "coverage": 100,
+      "cost_state": "known",
+      "known_cost": 0.05552,
       "variant_key": "opencode/opencode/hy4-flash",
       "model_name": "HY4 Flash",
       "tool": "opencode",
-      "free_rule": true,
       "rates": {
-        "input": 0,
-        "cache_read": 0,
-        "cache_write": 0,
-        "output": 0
+        "input": 0.07,
+        "cache_read": 0.003,
+        "cache_write": 0.0,
+        "output": 0.281
       }
     },
     {
@@ -743,18 +697,16 @@ window.TOKEN_USAGE = {
       "output": 80000,
       "reasoning": 80000,
       "tokens": 1000000,
-      "cost_state": "free",
-      "known_cost": 0,
-      "coverage": 100,
-      "variant_key": "workbuddy/qwen-coder-free",
-      "model_name": "Qwen Coder",
+      "cost_state": "known",
+      "known_cost": 1.38,
+      "variant_key": "workbuddy/qwen3.8-max",
+      "model_name": "Qwen3.8 Max",
       "tool": "workbuddy",
-      "free_rule": true,
       "rates": {
-        "input": 0,
-        "cache_read": 0,
-        "cache_write": 0,
-        "output": 0
+        "input": 2.0,
+        "cache_read": 0.25,
+        "cache_write": 0.0,
+        "output": 6.0
       }
     },
     {
@@ -765,18 +717,16 @@ window.TOKEN_USAGE = {
       "output": 80000,
       "reasoning": 80000,
       "tokens": 1000000,
-      "cost_state": "free",
-      "known_cost": 0,
-      "coverage": 100,
-      "variant_key": "opencode/opencode/qwen-coder-free",
-      "model_name": "Qwen Coder",
+      "cost_state": "known",
+      "known_cost": 1.38,
+      "variant_key": "opencode/opencode/qwen3.8-max",
+      "model_name": "Qwen3.8 Max",
       "tool": "opencode",
-      "free_rule": true,
       "rates": {
-        "input": 0,
-        "cache_read": 0,
-        "cache_write": 0,
-        "output": 0
+        "input": 2.0,
+        "cache_read": 0.25,
+        "cache_write": 0.0,
+        "output": 6.0
       }
     }
   ],
@@ -799,23 +749,8 @@ window.TOKEN_USAGE = {
         "2026-12-24"
       ]
     },
-    "last_event": "24 Dec 2026 · 15:20 PKT",
+    "last_event": "24 Dec 2026 \u00b7 15:20 PKT",
     "active_days": 30,
-    "variants_total": 6,
-    "variants_free": 4,
-    "variants_unknown": 1,
-    "variants_partial": 0,
-    "priced_tokens": 7345678,
-    "unpriced_tokens": 5000000,
-    "priced_share": 59.5,
-    "unpriced_variants": [
-      {
-        "variant_key": "workbuddy/deepseek-v4.1-flash",
-        "tokens": 5000000,
-        "requests": 170,
-        "model_name": "DeepSeek V4.1 Flash"
-      }
-    ],
     "warnings": [],
     "scanned": {
       "opencode": 0,

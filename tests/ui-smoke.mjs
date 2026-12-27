@@ -121,18 +121,34 @@ assert.equal(typeof sandbox.TU.render, 'function');
 assert.equal(typeof sandbox.TU.renderExplorer, 'function');
 assert.equal(sandbox.TOKEN_USAGE.periods.all.total.tokens, 12345678);
 
-// 4. Render without errors and verify cost integrity.
+// 4. Render without errors and verify model-rate USD/PKR estimates.
 sandbox.TU.setFx(278.5);
 sandbox.TU.render();
 assert.equal(getEl('#total-exact').textContent, '12,345,678');
 assert.equal(getEl('#fx-value').textContent, '278.5');
+assert.equal(getEl('#cost-usd').textContent, '$4.5720');
+assert.equal(getEl('#cost-pkr').textContent, 'PKR 1,273.30');
+assert.equal(getEl('#cost-usd-state').textContent, 'Estimated');
 assert.ok(!String(getEl('#cost-usd').textContent).includes('$0.0000'), 'never show a fake $0');
 assert.ok(getEl('#model-list').innerHTML.includes('DeepSeek V4.1 Flash'));
+assert.ok(getEl('#model-list').innerHTML.includes('PKR'), 'model explorer must show PKR estimates');
+assert.equal(getEl('#peak-price-usd').textContent, '$0.7407');
+assert.equal(getEl('#peak-price-pkr').textContent, 'PKR 206.27');
 assert.ok(getEl('#chart-svg').innerHTML.includes('<path'), 'chart must render an area path');
 assert.ok(getEl('#chart-svg').innerHTML.includes('url(#cgLine)'), 'chart must render the gradient line');
+assert.ok(getEl('#chart-svg').innerHTML.includes('chart-line'), 'chart line must be animated');
 assert.ok(getEl('#chart-axis').innerHTML.includes('2026'), 'chart axis must show dates');
 assert.ok(getEl('#heatmap').innerHTML.includes('data-l="'), 'heatmap must render activity cells');
-assert.equal(getEl('#peak-ring').style['--pct'], '14.1', 'coverage ring must receive the percentage');
+assert.ok(html.includes('seg-thumb'), 'range control must include the sliding thumb');
+
+// 4b. Range switching updates estimates synchronously when rAF is unavailable.
+sandbox.TU.selectRange('today');
+assert.equal(getEl('#total-exact').textContent, '405,726');
+assert.equal(getEl('#cost-usd').textContent, '$0.1503');
+assert.equal(getEl('#cost-pkr').textContent, 'PKR 41.85');
+assert.equal(getEl('#range-chip').textContent, 'Day · 12-24');
+sandbox.TU.selectRange('all');
+assert.equal(getEl('#total-exact').textContent, '12,345,678');
 
 // 5. Explorer search and sort.
 sandbox.TU.explorerState.query = 'deepseek';
@@ -142,5 +158,9 @@ sandbox.TU.explorerState.query = '';
 sandbox.TU.explorerState.sort = 'name';
 sandbox.TU.renderExplorer();
 assert.ok(getEl('#model-list').innerHTML.length > 0);
+sandbox.TU.explorerState.sort = 'cost';
+sandbox.TU.renderExplorer();
+const costSorted = getEl('#model-list').innerHTML;
+assert.ok(costSorted.indexOf('Qwen3.8 Max') < costSorted.indexOf('DeepSeek V4.1 Flash'), 'cost sort must rank higher estimates first');
 
 console.log('UI smoke test passed');
