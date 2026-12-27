@@ -11,10 +11,18 @@
     if (n >= 1e6) return TU.compact(n, 2);
     return TU.compact(n, 1);
   }
+  function fx() { return TU.getFx ? TU.getFx() : 278.5; }
+  function pkrLabel(item, info) {
+    const known = Number(item.known_cost || 0);
+    if (info.kind === 'free') return 'Free';
+    if (info.kind === 'known') return TU.pkr(known, fx());
+    if (info.kind === 'partial') return TU.pkr(known, fx()) + ' + unknown';
+    return 'Unknown';
+  }
   function pillFor(item, info) {
     if (info.kind === 'free') return { text: 'Free', cls: 'free' };
     if (info.kind === 'known') return { text: info.label, cls: 'known' };
-    if (info.partial && Number(item.known_cost || 0) > 0) return { text: 'Partial', cls: 'partial' };
+    if (info.kind === 'partial' && Number(item.known_cost || 0) > 0) return { text: 'Partial', cls: 'partial' };
     return { text: 'Unknown', cls: 'unknown' };
   }
 
@@ -31,13 +39,14 @@
     const rates = Object.keys(v.rates || {}).sort().map(function (k) {
       return '<span class="rate"><b>' + esc(k) + '</b> ' + Number(v.rates[k]).toFixed(4) + '</span>';
     }).join('');
-    const rateText = v.free_rule ? 'Configured free' : rates || 'No rates configured';
+    const rateText = rates || 'No model rate';
     return '<div class="variant-row">' +
       '<div class="variant-main">' +
         '<span class="variant-tool ' + esc(v.tool) + '">' + esc(v.tool) + '</span>' +
         '<span class="variant-key" title="' + esc(v.variant_key) + '">' + esc(v.variant_key) + '</span>' +
         '<span class="variant-tokens">' + TU.num(v.tokens) + ' tokens</span>' +
         '<span class="pill ' + info.kind + '">' + esc(info.label) + '</span>' +
+        '<span class="variant-pkr">' + esc(pkrLabel(v, info)) + '</span>' +
       '</div>' +
       '<div class="variant-rates">' + rateText + '</div>' +
     '</div>';
@@ -49,8 +58,7 @@
     const share = total ? m.tokens / total * 100 : 0;
     const info = TU.costInfo(m);
     const pill = pillFor(m, info);
-    const cov = Number(m.coverage || 0);
-    const note = info.kind === 'free' ? 'all free' : info.kind === 'known' ? 'complete rates' : info.partial ? 'partial · ' + cov.toFixed(1) + '% rated' : 'no rate';
+    const pkr = pkrLabel(m, info);
     const vars = m.variants.length;
     const open = state.expanded.has(m.model_key);
     const details = open
@@ -61,13 +69,13 @@
     return '<div class="model-entry">' +
       '<button type="button" class="model-row" data-model="' + esc(m.model_key) + '" aria-expanded="' + open + '"' +
         (open ? ' aria-controls="variants-' + esc(m.model_key) + '"' : '') +
-        ' title="' + esc(m.model_name + ' — ' + info.aria) + '">' +
+        ' title="' + esc(m.model_name + ' — ' + info.aria + ' · ' + pkr) + '">' +
         '<span class="m-rank">' + String(idx + 1).padStart(2, '0') + '</span>' +
-        '<div class="m-id"><div class="m-name">' + esc(m.model_name) + '<span class="expand-caret" aria-hidden="true">' + (open ? '▾' : '▸') + '</span></div>' +
+        '<div class="m-id"><div class="m-name">' + esc(m.model_name) + '<span class="expand-caret" aria-hidden="true">▸</span></div>' +
           '<div class="m-sub">' + vars + ' variant' + (vars === 1 ? '' : 's') + ' merged · ' + TU.num(m.requests) + ' requests</div>' +
           '<div class="m-track" aria-hidden="true"><span style="width:' + share.toFixed(1) + '%"></span></div></div>' +
         '<div class="m-val"><b>' + TU.num(m.tokens) + '</b><span>' + share.toFixed(1) + '% of tokens · ≈ ' + approx(m.tokens) + '</span></div>' +
-        '<div class="m-cost"><span class="pill ' + pill.cls + '"><i></i>' + pill.text + '</span><small>' + note + '</small></div>' +
+        '<div class="m-cost"><span class="pill ' + pill.cls + '"><i></i>' + pill.text + '</span><small>' + esc(pkr) + '</small></div>' +
       '</button>' + details +
     '</div>';
   }
@@ -84,7 +92,7 @@
     list.sort(function (a, b) {
       if (state.sort === 'name') return a.model_name.localeCompare(b.model_name);
       if (state.sort === 'requests') return b.requests - a.requests;
-      if (state.sort === 'coverage') return Number(b.coverage || 0) - Number(a.coverage || 0);
+      if (state.sort === 'cost') return Number(b.known_cost || 0) - Number(a.known_cost || 0);
       return b.tokens - a.tokens;
     });
     return list;

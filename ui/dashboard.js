@@ -45,49 +45,47 @@
   function pkrRaw(item, info) {
     const known = Number(item.known_cost || 0);
     if (info.kind === 'free') return 'Free';
-    if (info.kind === 'known') return known > 0 ? 'PKR ' + pkrNumber(known) : 'Free';
-    if (info.partial && known > 0) return 'PKR ' + pkrNumber(known) + ' + unknown';
+    if (info.kind === 'known') return 'PKR ' + pkrNumber(known);
+    if (info.kind === 'partial' && known > 0) return 'PKR ' + pkrNumber(known) + ' + unknown';
     return 'Unknown';
   }
   function pkrLine(item, info) {
     const known = Number(item.known_cost || 0);
     if (info.kind === 'free') return 'Free';
-    if (info.kind === 'known') return known > 0 ? 'PKR ' + pkrNumber(known) : 'Free';
-    if (info.partial && known > 0) return 'PKR ' + pkrNumber(known) + ' + unknown';
+    if (info.kind === 'known') return 'PKR ' + pkrNumber(known);
+    if (info.kind === 'partial' && known > 0) return 'PKR ' + pkrNumber(known) + ' + unknown';
     return 'PKR Unknown';
   }
   function pkrNote(item, info) {
-    const cov = Number(item.coverage || 0);
     const tag = 'FX ' + fx().toFixed(1) + ' PKR/USD';
-    if (info.kind === 'free') return tag + ' · configured free';
-    if (info.kind === 'known') return tag + ' · complete rates';
-    if (info.partial) return tag + ' · ' + (100 - cov).toFixed(1) + '% unpriced';
-    return tag + ' · no rate configured';
+    if (info.kind === 'free') return tag + ' · zero model rate';
+    if (info.kind === 'known') return tag + ' · estimated';
+    if (info.kind === 'partial') return tag + ' · partial estimate';
+    return tag + ' · no model rate';
   }
   function usdNote(item, info) {
-    const cov = Number(item.coverage || 0);
-    if (info.kind === 'free') return '100% rated · configured free';
-    if (info.kind === 'known') return 'complete rates configured';
-    if (info.partial) return 'partial rates · ' + cov.toFixed(1) + '% rated (free only)';
-    return cov.toFixed(1) + '% rated · paid variants unpriced';
+    if (info.kind === 'free') return 'zero model rate';
+    if (info.kind === 'known') return 'model input/output rates';
+    if (info.kind === 'partial') return 'some models unpriced';
+    return 'no model rate';
   }
   function stateText(info) {
-    if (info.kind === 'free') return 'Confirmed free';
-    if (info.kind === 'known') return 'Complete rates';
-    if (info.partial) return 'Partial rates';
-    return 'No rates';
+    if (info.kind === 'free') return 'Free model';
+    if (info.kind === 'known') return 'Estimated';
+    if (info.kind === 'partial') return 'Partial estimate';
+    return 'No rate';
   }
   function pillFor(item, info) {
     if (info.kind === 'free') return { text: 'Free', cls: 'free' };
     if (info.kind === 'known') return { text: info.label, cls: 'known' };
-    if (info.partial && Number(item.known_cost || 0) > 0) return { text: 'Partial', cls: 'partial' };
+    if (info.kind === 'partial' && Number(item.known_cost || 0) > 0) return { text: 'Partial', cls: 'partial' };
     return { text: 'Unknown', cls: 'unknown' };
   }
   function costText(item, info) {
-    if (info.kind === 'free') return 'Free · 100% rated';
-    if (info.kind === 'known') return info.label + ' · complete rates';
-    if (info.partial) return info.label + ' · partial rates · ' + Number(item.coverage || 0).toFixed(1) + '% rated';
-    return 'Unknown · no rates configured';
+    if (info.kind === 'free') return 'Free · zero model rate';
+    if (info.kind === 'known') return info.label + ' · estimated';
+    if (info.kind === 'partial') return info.label + ' · partial estimate';
+    return 'Unknown · no model rate';
   }
   function activeDays(key) {
     const D = data();
@@ -114,7 +112,7 @@
     TU.setText('#fx-pop-rate', '1 USD = ' + fx().toFixed(1) + ' PKR');
     TU.setText('#fx-chip', 'FX ' + fx().toFixed(1) + ' PKR/USD');
     TU.setText('#foot-snapshot', 'Snapshot ' + label + (tz ? ' · ' + tz : '') + ' · days grouped in ' + (meta.timezone || 'local time') + ' · ' + (meta.active_days || 0) + ' active days');
-    TU.setText('#foot-rates', 'Rates prices.toml only · PKR manual FX ' + fx().toFixed(1) + ' PKR/USD · no guessed cost, no zero placeholder');
+    TU.setText('#foot-rates', 'Model list rates in USD/1M tokens + prices.toml overrides · reasoning at output rate · PKR manual FX ' + fx().toFixed(1) + ' PKR/USD');
   }
 
   function renderTotal(key) {
@@ -192,7 +190,6 @@
       TU.setText('#peak-compact', '');
       TU.setText('#peak-price-usd', 'Unknown');
       TU.setText('#peak-price-pkr', 'Unknown');
-      TU.setText('#peak-coverage', '0.0%');
       TU.setText('#peak-cost-note', '');
       return;
     }
@@ -217,15 +214,11 @@
       pkrEl.textContent = pkrRaw(p, info);
       pkrEl.className = info.kind;
     }
-    TU.setText('#peak-coverage', Number(p.coverage || 0).toFixed(1) + '%');
-    const cov = Number(p.coverage || 0);
-    const ring = TU.$('#peak-ring');
-    if (ring) ring.style.setProperty('--pct', String(Math.max(0, Math.min(100, cov)).toFixed(1)));
     let note;
-    if (info.kind === 'free') note = 'All variants are configured at zero — cost is Free in USD and PKR.';
-    else if (info.kind === 'known') note = 'Complete rates configured — USD and PKR convert at FX ' + fx().toFixed(1) + '.';
-    else if (info.partial) note = cov.toFixed(1) + '% rated (free only) · ' + (100 - cov).toFixed(1) + '% unpriced — USD/PKR cost Unknown.';
-    else note = 'No configured rates cover this day — USD/PKR cost Unknown.';
+    if (info.kind === 'free') note = 'Model rate is zero — cost is Free in USD and PKR.';
+    else if (info.kind === 'known') note = 'Estimated from model input/output rates · PKR at FX ' + fx().toFixed(1) + '.';
+    else if (info.kind === 'partial') note = 'Some models on this day have no configured rate — the amount shown is a partial estimate.';
+    else note = 'No configured model rate covers this day — USD/PKR cost is Unknown.';
     TU.setText('#peak-cost-note', note);
     const price = TU.$('#peak-price');
     if (price) price.title = info.aria;
@@ -269,7 +262,7 @@
     TU.setText('#top-model-pill', pill.text);
     TU.$('#top-model-pill').className = 'pill ' + pill.cls;
     TU.$('#top-model-pill').title = info.aria;
-    TU.setText('#top-model-cost-detail', info.kind === 'free' ? 'all variants free' : info.partial ? 'partial rates · ' + Number(m.coverage || 0).toFixed(1) + '% rated' : info.kind === 'known' ? 'complete rates' : 'no rate configured');
+    TU.setText('#top-model-cost-detail', info.kind === 'free' ? 'zero model rate' : info.kind === 'partial' ? 'partial estimate' : info.kind === 'known' ? 'estimated' : 'no model rate');
     TU.setText('#top-model-pkr', pkrLine(m, info));
     TU.setText('#top-model-vs', runner ? 'Runner-up ' + runner.model_name + ' · ' + approx(runner.tokens) + ' tokens' : '');
   }
@@ -280,8 +273,7 @@
     const share = total ? m.tokens / total * 100 : 0;
     const info = TU.costInfo(m);
     const pill = pillFor(m, info);
-    const cov = Number(m.coverage || 0);
-    const note = info.kind === 'free' ? 'all free' : info.kind === 'known' ? 'complete rates' : info.partial ? 'partial · ' + cov.toFixed(1) + '% rated' : 'no rate';
+    const note = info.kind === 'free' ? 'Free' : info.kind === 'known' ? TU.pkr(m.known_cost, fx()) : info.kind === 'partial' ? TU.pkr(m.known_cost, fx()) + ' + unknown' : 'no model rate';
     const vars = m.variants.length;
     return '<div class="model-row" title="' + esc(m.model_name + ' — ' + info.aria) + '">' +
       '<span class="m-rank">' + String(idx + 1).padStart(2, '0') + '</span>' +
@@ -541,4 +533,5 @@
   TU.render = renderAll;
   TU.selectRange = selectRange;
   TU.setFx = function (value) { state.fx = value; };
+  TU.getFx = fx;
 })();

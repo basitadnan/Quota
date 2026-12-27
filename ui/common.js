@@ -1,6 +1,7 @@
 /* Shared real-data helpers for the token-usage dashboard. */
 (function () {
   const intFmt = new Intl.NumberFormat('en-US');
+  const pkrFmt = new Intl.NumberFormat('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
   const MONTHS_SHORT = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
   const MONTHS_LONG = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
 
@@ -30,6 +31,10 @@
     return '$' + Number(n || 0).toFixed(4);
   }
 
+  function pkr(n, fx) {
+    return 'PKR ' + pkrFmt.format(Number(n || 0) * (Number(fx) || 278.5));
+  }
+
   function dateParts(iso) {
     const p = iso.split('-').map(Number);
     return { year: p[0], month: p[1], day: p[2] };
@@ -51,71 +56,46 @@
   }
 
   /**
-   * Cost presentation rules used by every mockup:
-   * - free: all tokens on variants configured at zero -> "Free" (never "$0")
-   * - unknown: no estimate is shown, never "$0"
-   * - partial with positive known cost: "$X + unknown"
-   * - partial with no positive known cost: "Unknown" + "partial rates" detail
+   * Cost presentation used by every view: model-level input/output estimates in USD
+   * (and converted to PKR by each view). Free variants are priced like their model.
    */
   function costInfo(item) {
     const state = item.cost_state || 'unknown';
-    const coverage = Number(item.coverage || 0);
     const known = Number(item.known_cost || 0);
-    const coverageText = coverage >= 99.95 ? '100%' : coverage.toFixed(1) + '%';
 
     if (state === 'free') {
       return {
         kind: 'free',
         badge: 'FREE',
         label: 'Free',
-        detail: 'all variants configured at zero',
-        coverageText: coverageText + ' of tokens rated',
-        partial: false,
-        aria: 'Free. Every token in this row belongs to a variant configured at zero.'
+        detail: 'zero model rate',
+        aria: 'Free: this model has a zero rate.'
       };
     }
     if (state === 'known') {
       return {
         kind: 'known',
-        badge: 'KNOWN',
+        badge: 'EST',
         label: usd(known),
-        detail: 'complete rates configured',
-        coverageText: coverageText + ' of tokens rated',
-        partial: false,
-        aria: 'Estimated cost ' + usd(known) + '. Complete rates are configured.'
+        detail: 'estimated from model rates',
+        aria: 'Estimated cost ' + usd(known) + ' from model input and output rates.'
       };
     }
-    if (state === 'partial') {
-      const partial = true;
-      if (known > 0) {
-        return {
-          kind: 'partial',
-          badge: 'PARTIAL',
-          label: usd(known) + ' + unknown',
-          detail: 'partial rates · ' + coverageText + ' of tokens rated',
-          coverageText: coverageText + ' of tokens rated',
-          partial,
-          aria: 'Partial estimate: ' + usd(known) + ' known, plus an unpriced amount that is unknown. ' + coverageText + ' of tokens have configured rates.'
-        };
-      }
+    if (state === 'partial' && known > 0) {
       return {
         kind: 'partial',
-        badge: 'UNKNOWN',
-        label: 'Unknown',
-        detail: 'partial rates · ' + coverageText + ' rated (free only); paid tokens unpriced',
-        coverageText: coverageText + ' rated',
-        partial,
-        aria: 'Cost unknown. ' + coverageText + ' of tokens are on free variants; the rest have no configured rate. No dollar estimate is shown.'
+        badge: 'EST',
+        label: usd(known) + ' + unknown',
+        detail: 'some models have no rate',
+        aria: 'Partial estimate: ' + usd(known) + ', plus an unpriced model amount.'
       };
     }
     return {
       kind: 'unknown',
       badge: 'UNKNOWN',
       label: 'Unknown',
-      detail: 'no rates for paid tokens',
-      coverageText: coverageText + ' of tokens rated',
-      partial: false,
-      aria: 'Cost unknown. Paid tokens have no configured rate. No dollar estimate is shown.'
+      detail: 'no model rate configured',
+      aria: 'Cost unknown: no rate is configured for a model in this row.'
     };
   }
 
@@ -200,6 +180,7 @@
     compact: compact,
     pct: pct,
     usd: usd,
+    pkr: pkr,
     dateLong: dateLong,
     dateShort: dateShort,
     dateMedium: dateMedium,

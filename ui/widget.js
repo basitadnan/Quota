@@ -22,8 +22,8 @@
   function pkrLabel(item, info) {
     const known = Number(item.known_cost || 0);
     if (info.kind === 'free') return 'Free';
-    if (info.kind === 'known') return known > 0 ? 'PKR ' + pkrNumber(known) : 'Free';
-    if (info.partial && known > 0) return 'PKR ' + pkrNumber(known) + ' + unknown';
+    if (info.kind === 'known') return 'PKR ' + pkrNumber(known);
+    if (info.kind === 'partial' && known > 0) return 'PKR ' + pkrNumber(known) + ' + unknown';
     return 'Unknown';
   }
 
@@ -72,9 +72,7 @@
     }
 
     const info = TU.costInfo(total);
-    const costClass = info.kind === 'free'
-      ? 'free'
-      : (info.label === 'Unknown' ? 'unknown' : (info.kind === 'partial' ? 'partial' : 'known'));
+    const costClass = info.kind;
     const usdEl = $('#cost-usd');
     if (usdEl) {
       usdEl.textContent = info.label;
@@ -90,9 +88,9 @@
     const noteEl = $('#cost-note');
     if (noteEl) {
       const known = Number(total.known_cost || 0);
-      if (info.kind === 'free') noteEl.textContent = 'configured free';
+      if (info.kind === 'free') noteEl.textContent = 'zero model rate';
       else if (info.kind === 'known') noteEl.textContent = 'FX ' + fx().toFixed(1);
-      else if (info.partial && known > 0) noteEl.textContent = 'partial · FX ' + fx().toFixed(1);
+      else if (info.kind === 'partial' && known > 0) noteEl.textContent = 'partial · FX ' + fx().toFixed(1);
       else noteEl.textContent = 'cost unknown';
     }
 

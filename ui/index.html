@@ -57,8 +57,8 @@
       <div class="fx-pop" id="fx-pop" hidden role="note">
         <span class="fx-pop-k">PKR conversion</span>
         <p><b id="fx-pop-rate">1 USD = 278.5 PKR</b> — a manual conversion rate, not a live quote.</p>
-        <p>Costs convert only when a USD cost is known. Free variants read <b>Free</b>; unpriced tokens stay <b>Unknown</b> — never a zero-rupee placeholder.</p>
-        <p>Token rates come only from <b>prices.toml</b>. Unconfigured rates are never guessed.</p>
+        <p>Costs are estimated in USD from each model's input, cache and output rates, then converted to PKR. Zero-rate models read <b>Free</b>; rows with no model rate stay <b>Unknown</b> — never a zero-rupee placeholder.</p>
+        <p>Built-in model list prices can be overridden per model key in <b>prices.toml</b>. Free variant tags are priced like their model.</p>
       </div>
     </div>
   </header>
@@ -85,7 +85,7 @@
           <div class="cost-box" id="cost-usd-box">
             <div class="cost-head">
               <span class="hf">Estimated cost · USD</span>
-              <span class="state-pill partial" id="cost-usd-state">Partial rates</span>
+              <span class="state-pill unknown" id="cost-usd-state">No rate</span>
             </div>
             <div class="cost-main">
               <span class="cost-value unknown" id="cost-usd">Unknown</span>
@@ -132,13 +132,6 @@
         <div class="peak-price" id="peak-price">
           <div><span>Est. cost · USD</span><b class="unknown" id="peak-price-usd">Unknown</b></div>
           <div><span>Est. cost · PKR</span><b class="unknown" id="peak-price-pkr">Unknown</b></div>
-        </div>
-        <div class="peak-cov">
-          <div class="ring" id="peak-ring" style="--pct:0"><b id="peak-coverage">14.1%</b></div>
-          <div class="peak-cov-copy">
-            <span>Rate coverage</span>
-            <small>Share of that day's tokens with a configured rate in prices.toml</small>
-          </div>
         </div>
         <p class="peak-note" id="peak-cost-note"></p>
 
@@ -232,7 +225,7 @@
             <option value="tokens">Tokens</option>
             <option value="requests">Requests</option>
             <option value="name">Name</option>
-            <option value="coverage">Rate coverage</option>
+            <option value="cost">Estimated cost</option>
           </select>
           <span class="chip models-chip" id="models-count"></span>
         </div>
@@ -243,7 +236,7 @@
 
   <footer class="foot">
     <span id="foot-snapshot"><b>Snapshot</b> loading…</span>
-    <span id="foot-rates"><b>Rates</b> prices.toml only · no guessed cost, no zero placeholder</span>
+    <span id="foot-rates"><b>Rates</b> built-in model list prices + prices.toml overrides · USD &amp; PKR</span>
   </footer>
 </div>
 
