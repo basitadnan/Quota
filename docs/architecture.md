@@ -5,7 +5,7 @@
 - `model` — `UsageEvent` and token totals
 - `opencode` / `workbuddy` — read-only scanners for local history sources
 - `store` — SQLite store with upsert by `(tool, request_id)`
-- `prices` — `PriceBook` from `prices.toml`, `ensure_config` on first run
+- `prices` — built-in model rate catalog overlaid by `prices.toml`, `ensure_config` on first run
 - `snapshot` — pure aggregation into the serializable `Snapshot` (periods, models, daily, peak, variants, meta)
 - `ingest` — shared `refresh` / `snapshot` pipeline used by both the CLI and the desktop app
 - `paths` — platform-aware data/config/download paths
@@ -30,4 +30,4 @@ Plain static HTML/CSS/JS built by `scripts/build-ui.mjs` (excludes personal `dat
 
 ## Cost integrity
 
-Cost classification happens once in `snapshot::build` and is consumed verbatim by the UI. Free is represented as `cost_state = "free"` with `known_cost = 0.0`, while unpriced tokens produce `unknown` / `partial` — never a fabricated zero-dollar estimate.
+Cost classification happens once in `snapshot::build` and is consumed verbatim by the UI. Free is represented as `cost_state = "free"` with `known_cost = 0.0`, while unpriced models produce `unknown` / `partial` — never a fabricated zero-dollar estimate. Rates are resolved per model key and every variant of that model shares the result.

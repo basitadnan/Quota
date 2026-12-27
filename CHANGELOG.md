@@ -1,5 +1,13 @@
 # Changelog
 
+## Unreleased
+
+- Model-level pricing: built-in USD per 1,000,000 token input/cache/output rates overridden field-by-field by `[rates."<model_key>"]` in `prices.toml`; free variant tags are ignored and missing cache rates fall back to input.
+- Removed coverage fields and UI; dashboard, peak day, model explorer, and widget show USD and PKR estimates with explicit `Free` / `Unknown` states and never a fake `$0`.
+- Dashboard motion: sliding range-switcher thumb, tweened totals, chart line draw, heatmap/app/fact entrances, and reduced-motion support.
+- Widget: `.no_redirection_bitmap(true)` suppresses the ghost title/close overlay while keeping native Acrylic and rounded clipping; lighter overlay makes the glass clearer.
+- Updated snapshot shape, synthetic fixture, parity test, and dashboard/widget smoke tests.
+
 ## 1.0.0
 
 - Local ingestion of OpenCode and WorkBuddy history into a SQLite store with idempotent upsert.
