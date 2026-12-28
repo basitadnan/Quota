@@ -1,55 +1,61 @@
-# Token Usage
+# Quota
 
-Local-first Windows desktop dashboard for AI token usage and estimated costs. Reads OpenCode and WorkBuddy history from disk, aggregates tokens by day, app and model, and estimates cost only from rates you configure in `prices.toml`.
+**Where did all those tokens go?**
 
-No account, no cloud sync, no telemetry. Everything stays on your machine.
+Quota is a local-first Windows dashboard that turns your OpenCode and WorkBuddy history into a clear picture of what you used, when you used it and what it likely cost.
 
-## Install
+No account. No cloud sync. No telemetry. Your data stays on your machine.
 
-Download the NSIS installer from GitHub Releases, or build locally:
+## What you’ll see
+
+- 🔥 **Your biggest day.** Find your highest-usage day, split by app, and see how much of its cost is covered by your rates.
+- 🧬 **Token anatomy.** New input, cache reads, output and reasoning, plus your cache hit rate.
+- 💸 **Cost in USD and PKR.** Estimated from rates you set. Missing rates show as **Unknown** or **Partial**, never a fake $0.
+- 🧠 **Model explorer.** Search, sort and expand models to see every variant and rate.
+- 📊 **The big picture.** Total tokens, requests, active days and a per-app breakdown.
+
+## Get Quota
+
+Download the NSIS installer from [GitHub Releases](https://github.com/basitadnan/Quota/releases).
+
+### Or build it yourself
+
+You’ll need Node.js, Rust and the [Tauri prerequisites](https://tauri.app/start/prerequisites/).
 
 ```bash
 npm ci
 npm run app:build
 ```
 
-The installer writes `src-tauri/target/release/bundle/nsis/`. For development:
+The installer lands in `src-tauri/target/release/bundle/nsis/`.
+
+For development:
 
 ```bash
 npm run app:dev
 ```
 
-## What it shows
-
-- Total tokens, requests, active days, cache hit rate, and token anatomy (new input / cache read / output / reasoning)
-- Estimated cost in USD and PKR, with explicit `Free` / `Unknown` / `Partial rates` states — never a fake `$0`
-- Highest usage day, with its own cost coverage and app split
-- Per-app breakdown (WorkBuddy, OpenCode)
-- Model explorer with search, sort, and expandable variant/rate rows
-
-## Local files
+## Your files, your rules
 
 | File | Location | Purpose |
-|---|---|---|
-| `usage.db` | `%LOCALAPPDATA%\token-usage\` | Upserted usage events |
-| `prices.toml` | `%APPDATA%\token-usage\` | Editable USD per 1,000,000 token rates |
+| --- | --- | --- |
+| `usage.db` | `%LOCALAPPDATA%\token-usage\` | Saved usage events |
+| `prices.toml` | `%APPDATA%\token-usage\` | Your rates, in USD per 1,000,000 tokens |
 | `settings.json` | `%APPDATA%\token-usage\` | FX rate, auto-refresh interval, default range |
 
-Use the in-app Settings drawer to open `prices.toml` or reveal the database. The system tray offers Show Dashboard, Refresh Data and Quit.
+Open `prices.toml` or reveal the database from the in-app **Settings** drawer. The system tray gives you **Show Dashboard**, **Refresh Data** and **Quit**.
 
-## CLI
-
-The root crate provides the ingestion engine and report CLI:
+## For terminal people
 
 ```bash
 cargo run -- release      # refresh and print the report
-cargo test --locked       # engine tests + snapshot parity fixture
+cargo test --locked       # engine tests and snapshot parity fixture
 npm run test:ui           # dashboard UI smoke test
 ```
 
 ## Docs
 
-- [Pricing rules](docs/pricing-rules.md)
-- [Privacy](docs/privacy.md)
-- [Architecture](docs/architecture.md)
-- [Changelog](CHANGELOG.md)
+- [Pricing rules](https://github.com/basitadnan/Quota/blob/main/docs/pricing-rules.md)
+- [Privacy](https://github.com/basitadnan/Quota/blob/main/docs/privacy.md)
+- [Architecture](https://github.com/basitadnan/Quota/blob/main/docs/architecture.md)
+- [Changelog](https://github.com/basitadnan/Quota/blob/main/CHANGELOG.md)
