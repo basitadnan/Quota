@@ -96,7 +96,7 @@ pub fn render(events: &[UsageEvent], prices: &PriceBook, today: NaiveDate, offse
 
     let mut out = String::new();
     out.push_str(&format!(
-        "TOKEN USAGE  (local time UTC{offset}, today {today})\n"
+        "QUOTA  (local time UTC{offset}, today {today})\n"
     ));
     out.push_str("Estimated cost uses built-in model list prices overridden by prices.toml; unknown means no rate is available for that model.\n");
     out.push_str("Total = new input + cache read + cache write + output (excluding reasoning) + reasoning.\n\n");

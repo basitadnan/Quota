@@ -396,8 +396,8 @@ pub fn build(
     };
 
     let meta = Meta {
-        app: "token-usage".to_string(),
-        title: "AI Token Usage".to_string(),
+        app: "quota".to_string(),
+        title: "Quota".to_string(),
         snapshot_date: snapshot_date.clone(),
         snapshot_label,
         timezone,

@@ -3,7 +3,7 @@ use std::time::Duration;
 
 use serde_json::Value;
 use tauri::{AppHandle, Emitter, Manager};
-use token_usage::paths::AppPaths;
+use quota::paths::AppPaths;
 
 use crate::commands::{refresh_value, AppState};
 use crate::settings;
@@ -174,7 +174,7 @@ mod tests {
             .unwrap()
             .as_nanos();
         let root = std::env::temp_dir().join(format!(
-            "token-usage-refresh-{tag}-{}-{nanos}",
+            "quota-refresh-{tag}-{}-{nanos}",
             std::process::id()
         ));
         AppPaths::from_roots(&root.join("home"), &root.join("roaming"), &root.join("local"))

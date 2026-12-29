@@ -8,7 +8,7 @@ mod widget;
 
 #[cfg(windows)]
 use tauri::Manager;
-use token_usage::paths::AppPaths;
+use quota::paths::AppPaths;
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
@@ -43,5 +43,5 @@ pub fn run() {
             commands::get_diagnostics,
         ])
         .run(tauri::generate_context!())
-        .expect("error while running Token Usage");
+        .expect("error while running Quota");
 }

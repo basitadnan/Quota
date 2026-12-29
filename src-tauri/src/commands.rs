@@ -4,9 +4,9 @@ use std::sync::Arc;
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
 use tauri::{AppHandle, Emitter, State};
-use token_usage::ingest;
-use token_usage::paths::AppPaths;
-use token_usage::snapshot::ScanInfo;
+use quota::ingest;
+use quota::paths::AppPaths;
+use quota::snapshot::ScanInfo;
 
 use crate::refresh::RefreshCoordinator;
 use crate::{export, refresh, settings};
@@ -62,9 +62,9 @@ pub fn snapshot_value(paths: &AppPaths, rescan: bool) -> Result<Value, String> {
 pub fn refresh_value(paths: &AppPaths) -> Result<(Value, RefreshStatus), String> {
     let outcome = ingest::refresh(paths, true).map_err(|error| error.to_string())?;
     let today = chrono::Local::now().date_naive();
-    let info = token_usage::snapshot::BuildInfo {
+    let info = quota::snapshot::BuildInfo {
         warnings: outcome.report.warnings.clone(),
-        scanned: token_usage::snapshot::ScanInfo {
+        scanned: quota::snapshot::ScanInfo {
             opencode: outcome.report.opencode_count,
             workbuddy: outcome.report.workbuddy_count,
             stored: outcome.report.stored_count,
@@ -72,7 +72,7 @@ pub fn refresh_value(paths: &AppPaths) -> Result<(Value, RefreshStatus), String>
         database_path: Some(paths.database_path.display().to_string()),
         prices_path: Some(paths.prices_path.display().to_string()),
     };
-    let snapshot = token_usage::snapshot::build(&outcome.events, &outcome.prices, today, &info);
+    let snapshot = quota::snapshot::build(&outcome.events, &outcome.prices, today, &info);
     let value =
         serde_json::to_value(snapshot).map_err(|error| format!("Could not encode snapshot: {error}"))?;
     let status = RefreshStatus {
@@ -272,8 +272,8 @@ mod tests {
     use super::*;
     use std::fs;
     use std::time::{SystemTime, UNIX_EPOCH};
-    use token_usage::model::UsageEvent;
-    use token_usage::store::Store;
+    use quota::model::UsageEvent;
+    use quota::store::Store;
 
     fn temp_paths(tag: &str) -> AppPaths {
         let nanos = SystemTime::now()
@@ -281,7 +281,7 @@ mod tests {
             .unwrap()
             .as_nanos();
         let root: PathBuf = std::env::temp_dir().join(format!(
-            "token-usage-commands-{tag}-{}-{nanos}",
+            "quota-commands-{tag}-{}-{nanos}",
             std::process::id()
         ));
         let home = root.join("home");

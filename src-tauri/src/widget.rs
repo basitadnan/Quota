@@ -16,7 +16,7 @@ pub fn create(app: &App) -> Result<(), String> {
         WIDGET_LABEL,
         WebviewUrl::App("widget.html".into()),
     )
-    .title("Token Usage Widget")
+    .title("Quota Widget")
     .inner_size(WIDGET_WIDTH, WIDGET_HEIGHT)
     .resizable(false)
     .maximizable(false)

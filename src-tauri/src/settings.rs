@@ -92,7 +92,7 @@ mod tests {
             .unwrap()
             .as_nanos();
         std::env::temp_dir()
-            .join(format!("token-usage-settings-{tag}-{}-{nanos}", std::process::id()))
+            .join(format!("quota-settings-{tag}-{}-{nanos}", std::process::id()))
             .join("settings.json")
     }
 

@@ -1,8 +1,8 @@
 {
   "$schema": "https://schema.tauri.app/config/2",
-  "productName": "Token Usage",
+  "productName": "Quota",
   "version": "1.0.0",
-  "identifier": "com.basitadnan.tokenusage",
+  "identifier": "com.basitadnan.quota",
   "build": {
     "beforeBuildCommand": "node scripts/build-ui.mjs",
     "frontendDist": "../dist"
@@ -12,7 +12,7 @@
     "windows": [
       {
         "label": "main",
-        "title": "Token Usage",
+        "title": "Quota",
         "width": 1320,
         "height": 900,
         "minWidth": 960,
@@ -43,6 +43,6 @@
     "copyright": "Copyright (c) 2026 Abdul Basit Adnan",
     "category": "DeveloperTool",
     "shortDescription": "Local AI token usage and cost dashboard",
-    "longDescription": "Token Usage reads local OpenCode and WorkBuddy history, aggregates tokens by day, app and model, and estimates cost only from rates configured in prices.toml."
+    "longDescription": "Quota reads local OpenCode and WorkBuddy history, aggregates tokens by day, app and model, and estimates cost only from rates configured in prices.toml."
   }
 }

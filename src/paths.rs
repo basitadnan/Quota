@@ -31,10 +31,10 @@ impl AppPaths {
     }
 
     pub fn from_roots(home: &Path, appdata: &Path, localdata: &Path) -> Self {
-        let app_dir = appdata.join("token-usage");
+        let app_dir = appdata.join("quota");
         Self {
             home: home.to_path_buf(),
-            database_path: localdata.join("token-usage").join("usage.db"),
+            database_path: localdata.join("quota").join("usage.db"),
             prices_path: app_dir.join("prices.toml"),
             settings_path: app_dir.join("settings.json"),
             downloads_dir: home.join("Downloads"),
@@ -59,15 +59,15 @@ mod tests {
         let localdata = Path::new("C:\\Users\\tester\\AppData\\Local");
         let paths = AppPaths::from_roots(home, appdata, localdata);
 
-        assert!(paths.database_path.ends_with(Path::new("token-usage").join("usage.db")));
+        assert!(paths.database_path.ends_with(Path::new("quota").join("usage.db")));
         assert!(paths.database_path.starts_with(localdata));
         assert_eq!(
             paths.prices_path,
-            appdata.join("token-usage").join("prices.toml")
+            appdata.join("quota").join("prices.toml")
         );
         assert_eq!(
             paths.settings_path,
-            appdata.join("token-usage").join("settings.json")
+            appdata.join("quota").join("settings.json")
         );
         assert_eq!(paths.downloads_dir, home.join("Downloads"));
         assert_eq!(

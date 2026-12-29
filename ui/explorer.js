@@ -27,7 +27,7 @@
   }
 
   function variantsFor(model) {
-    const D = window.TOKEN_USAGE;
+    const D = window.QUOTA;
     const list = (D && D.variants) || [];
     return list.filter(function (v) {
       return model.variants.indexOf(v.variant_key) >= 0;
@@ -53,7 +53,7 @@
   }
 
   function modelHtml(m, idx) {
-    const D = window.TOKEN_USAGE;
+    const D = window.QUOTA;
     const total = D.periods.all.total.tokens;
     const share = total ? m.tokens / total * 100 : 0;
     const info = TU.costInfo(m);
@@ -81,7 +81,7 @@
   }
 
   function filteredModels() {
-    const D = window.TOKEN_USAGE;
+    const D = window.QUOTA;
     const q = state.query.trim().toLowerCase();
     const list = (D && D.models ? D.models.slice() : []).filter(function (m) {
       if (!q) return true;
@@ -99,7 +99,7 @@
   }
 
   function renderExplorer() {
-    const D = window.TOKEN_USAGE;
+    const D = window.QUOTA;
     const rows = filteredModels().map(modelHtml);
     TU.$('#model-list').innerHTML = '<div class="model-col">' + rows.slice(0, 8).join('') + '</div>' +
       '<div class="model-col">' + rows.slice(8).join('') + '</div>';

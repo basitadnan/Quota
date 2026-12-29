@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Renamed the app, crates, data/config directories, exports, tray and window titles to **Quota**.
 - Model-level pricing: built-in USD per 1,000,000 token input/cache/output rates overridden field-by-field by `[rates."<model_key>"]` in `prices.toml`; free variant tags are ignored and missing cache rates fall back to input.
 - Removed coverage fields and UI; dashboard, peak day, model explorer, and widget show USD and PKR estimates with explicit `Free` / `Unknown` states and never a fake `$0`.
 - Dashboard motion: sliding range-switcher thumb, tweened totals, chart line draw, heatmap/app/fact entrances, and reduced-motion support.

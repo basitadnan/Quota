@@ -1,7 +1,7 @@
 use std::collections::BTreeSet;
 
 use chrono::Local;
-use token_usage::{ingest, paths::AppPaths, report, Result};
+use quota::{ingest, paths::AppPaths, report, Result};
 
 fn main() {
     if let Err(error) = run() {

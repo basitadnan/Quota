@@ -1,6 +1,6 @@
 # Architecture
 
-## Root crate (`token-usage`)
+## Root crate (`quota`)
 
 - `model` — `UsageEvent` and token totals
 - `opencode` / `workbuddy` — read-only scanners for local history sources

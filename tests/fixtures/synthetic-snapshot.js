@@ -1,5 +1,5 @@
 // Synthetic dashboard snapshot for tests and browser previews. No real usage data.
-window.TOKEN_USAGE = {
+window.QUOTA = {
   "periods": {
     "today": {
       "opencode": {
@@ -732,8 +732,8 @@ window.TOKEN_USAGE = {
   ],
   "today": "2026-12-24",
   "meta": {
-    "app": "token-usage",
-    "title": "AI Token Usage",
+    "app": "quota",
+    "title": "Quota",
     "snapshot_date": "2026-12-24",
     "snapshot_label": "24 Dec 2026",
     "timezone": "UTC+05:00",

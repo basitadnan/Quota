@@ -3,7 +3,7 @@ use std::path::Path;
 
 use chrono::Local;
 use serde::Serialize;
-use token_usage::snapshot::Snapshot;
+use quota::snapshot::Snapshot;
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize)]
 pub struct ExportResult {
@@ -32,9 +32,9 @@ pub fn export(
         .map_err(|error| format!("Could not create export folder: {error}"))?;
     let stamp = now.format("%Y%m%d-%H%M%S");
     let stem = if format == "json" {
-        "token-usage-snapshot"
+        "quota-snapshot"
     } else {
-        "token-usage-models"
+        "quota-models"
     };
     let path = directory.join(format!("{stem}-{stamp}.{extension}"));
     fs::write(&path, body.as_bytes()).map_err(|error| format!("Could not write export: {error}"))?;
@@ -88,9 +88,9 @@ mod tests {
     use super::*;
     use chrono::{Local, TimeZone};
     use std::time::{SystemTime, UNIX_EPOCH};
-    use token_usage::model::UsageEvent;
-    use token_usage::prices::PriceBook;
-    use token_usage::snapshot::{self, BuildInfo};
+    use quota::model::UsageEvent;
+    use quota::prices::PriceBook;
+    use quota::snapshot::{self, BuildInfo};
 
     fn sample_snapshot() -> Snapshot {
         let day = Local
@@ -124,7 +124,7 @@ mod tests {
             .unwrap()
             .as_nanos();
         std::env::temp_dir().join(format!(
-            "token-usage-export-{tag}-{}-{nanos}",
+            "quota-export-{tag}-{}-{nanos}",
             std::process::id()
         ))
     }
@@ -136,14 +136,14 @@ mod tests {
         let now = Local.with_ymd_and_hms(2026, 12, 24, 15, 20, 5).single().unwrap();
 
         let json = export(&dir, "json", &snapshot, now).unwrap();
-        assert!(json.path.ends_with("token-usage-snapshot-20261224-152005.json"));
+        assert!(json.path.ends_with("quota-snapshot-20261224-152005.json"));
         let parsed: serde_json::Value =
             serde_json::from_str(&fs::read_to_string(&json.path).unwrap()).unwrap();
         assert_eq!(parsed["periods"]["all"]["total"]["tokens"], 600);
         assert_eq!(parsed["models"][0]["model_name"], "Model, \"Quoted\"");
 
         let csv = export(&dir, "csv", &snapshot, now).unwrap();
-        assert!(csv.path.ends_with("token-usage-models-20261224-152005.csv"));
+        assert!(csv.path.ends_with("quota-models-20261224-152005.csv"));
         let body = fs::read_to_string(&csv.path).unwrap();
         assert!(body.starts_with("rank,model,model_key,tokens,share_pct,requests,cost_state,known_cost_usd,opencode_tokens,workbuddy_tokens,variants\n"));
         assert!(body.contains("1,\"Model, \"\"Quoted\"\"\",\"model,with-comma\",600,100.00,1,unknown,0.000000,0,600,workbuddy/model-free"));

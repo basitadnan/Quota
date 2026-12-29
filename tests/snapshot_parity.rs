@@ -1,8 +1,8 @@
 use chrono::{Local, NaiveDate};
 use serde_json::json;
-use token_usage::model::UsageEvent;
-use token_usage::prices::PriceBook;
-use token_usage::snapshot::{self, BuildInfo, ScanInfo};
+use quota::model::UsageEvent;
+use quota::prices::PriceBook;
+use quota::snapshot::{self, BuildInfo, ScanInfo};
 
 fn event(id: &str, variant: &str, tokens: i64) -> UsageEvent {
     UsageEvent {

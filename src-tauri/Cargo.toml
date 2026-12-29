@@ -1,5 +1,5 @@
 [package]
-name = "token-usage-app"
+name = "quota-app"
 version = "1.0.0"
 edition = "2021"
 description = "Native desktop dashboard for local AI token usage and estimated costs"
@@ -8,7 +8,7 @@ license = "MIT"
 publish = false
 
 [lib]
-name = "token_usage_app_lib"
+name = "quota_app_lib"
 crate-type = ["staticlib", "cdylib", "rlib"]
 
 [build-dependencies]
@@ -23,4 +23,4 @@ serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 chrono = { version = "0.4", default-features = false, features = ["clock", "std"] }
 tokio = { version = "1", features = ["macros", "sync", "time"] }
-token-usage = { path = ".." }
+quota = { path = ".." }

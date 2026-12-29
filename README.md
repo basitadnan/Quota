@@ -1,4 +1,4 @@
-# Token Usage
+# Quota
 
 Local-first Windows desktop dashboard for AI token usage and estimated costs. Reads OpenCode and WorkBuddy history from disk, aggregates tokens by day, app and model, and estimates cost using built-in model list prices that you can override per model key in `prices.toml`.
 
@@ -6,7 +6,7 @@ No account, no cloud sync, no telemetry. Everything stays on your machine.
 
 ## Install
 
-Download the NSIS installer from GitHub Releases, or build locally:
+Download the NSIS installer from [GitHub Releases](https://github.com/basitadnan/Quota/releases), or build locally:
 
 ```bash
 npm ci
@@ -33,9 +33,9 @@ npm run app:dev
 
 | File | Location | Purpose |
 |---|---|---|
-| `usage.db` | `%LOCALAPPDATA%\token-usage\` | Upserted usage events |
-| `prices.toml` | `%APPDATA%\token-usage\` | Built-in model rates + editable USD per 1,000,000 token overrides |
-| `settings.json` | `%APPDATA%\token-usage\` | FX rate, auto-refresh interval, default range, widget visibility |
+| `usage.db` | `%LOCALAPPDATA%\quota\` | Upserted usage events |
+| `prices.toml` | `%APPDATA%\quota\` | Built-in model rates + editable USD per 1,000,000 token overrides |
+| `settings.json` | `%APPDATA%\quota\` | FX rate, auto-refresh interval, default range, widget visibility |
 
 Use the in-app Settings drawer to open `prices.toml` or reveal the database. The system tray offers Show Dashboard, Refresh Data and Quit.
 

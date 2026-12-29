@@ -41,7 +41,7 @@
 
   function applySnapshot(raw) {
     const data = TU.flattenMetric(raw);
-    window.TOKEN_USAGE = data;
+    window.QUOTA = data;
     applySettingsToView();
     const warnings = (data.meta && data.meta.warnings) || [];
     if (!data.models || data.models.length === 0) {
@@ -69,13 +69,13 @@
   }
 
   function browserData() {
-    if (window.TOKEN_USAGE) return Promise.resolve(window.TOKEN_USAGE);
+    if (window.QUOTA) return Promise.resolve(window.QUOTA);
     return fetch('data.js')
       .then(function (r) { if (!r.ok) throw new Error('data.js unavailable'); return r.text(); })
       .then(function (text) {
         const sandbox = { window: {} };
         new Function('window', text)(sandbox.window);
-        return sandbox.window.TOKEN_USAGE;
+        return sandbox.window.QUOTA;
       });
   }
 
@@ -83,7 +83,7 @@
     const next = theme === 'light' ? 'light' : 'dark';
     if (document.documentElement.dataset.theme !== next) {
       document.documentElement.dataset.theme = next;
-      if (window.TOKEN_USAGE && TU.render) TU.render();
+      if (window.QUOTA && TU.render) TU.render();
     }
     const btn = $('#theme-btn');
     if (btn) btn.setAttribute('aria-label', next === 'dark' ? 'Switch to light theme' : 'Switch to dark theme');

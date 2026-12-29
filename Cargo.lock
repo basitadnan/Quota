@@ -3155,7 +3155,7 @@ dependencies = [
 ]
 
 [[package]]
-name = "token-usage"
+name = "quota"
 version = "0.1.0"
 dependencies = [
  "chrono",
@@ -3166,7 +3166,7 @@ dependencies = [
 ]
 
 [[package]]
-name = "token-usage-app"
+name = "quota-app"
 version = "1.0.0"
 dependencies = [
  "chrono",
@@ -3174,7 +3174,7 @@ dependencies = [
  "serde_json",
  "tauri",
  "tauri-build",
- "token-usage",
+ "quota",
  "tokio",
  "windows",
 ]

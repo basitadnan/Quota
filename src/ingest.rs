@@ -132,7 +132,7 @@ mod tests {
             .unwrap()
             .as_nanos();
         let root = std::env::temp_dir().join(format!(
-            "token-usage-{tag}-{}-{nanos}",
+            "quota-{tag}-{}-{nanos}",
             std::process::id()
         ));
         let home = root.join("home");

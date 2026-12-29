@@ -1,6 +1,6 @@
 # Pricing rules
 
-Token Usage estimates costs from built-in **USD per 1,000,000 tokens** model rates, overridable in `%APPDATA%\token-usage\prices.toml`. It never invents a `$0` for an unpriced model.
+Quota estimates costs from built-in **USD per 1,000,000 tokens** model rates, overridable in `%APPDATA%\quota\prices.toml`. It never invents a `$0` for an unpriced model.
 
 - Rates apply per model key (`[rates."<model_key>"]`), not per exact variant key. Every variant of a model shares that model's rates, and variant tags containing `free` do not zero out paid models.
 - Keys: `input`, `cache_read`, `cache_write`, `output`. Reasoning tokens are billed at the `output` rate.

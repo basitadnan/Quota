@@ -51,7 +51,7 @@
   }
 
   function render() {
-    const D = window.TOKEN_USAGE;
+    const D = window.QUOTA;
     if (!D || !D.periods) return;
     const today = D.periods.today || {};
     const total = today.total || {};
@@ -126,7 +126,7 @@
 
   function applySnapshot(raw) {
     const data = TU.flattenMetric(raw);
-    window.TOKEN_USAGE = data;
+    window.QUOTA = data;
     updatedAt = new Date();
     showError('');
     render();
@@ -161,13 +161,13 @@
   }
 
   function browserData() {
-    if (window.TOKEN_USAGE) return Promise.resolve(window.TOKEN_USAGE);
+    if (window.QUOTA) return Promise.resolve(window.QUOTA);
     return fetch('data.js')
       .then(function (response) { if (!response.ok) throw new Error('data.js unavailable'); return response.text(); })
       .then(function (text) {
         const sandbox = { window: {} };
         new Function('window', text)(sandbox.window);
-        return sandbox.window.TOKEN_USAGE;
+        return sandbox.window.QUOTA;
       });
   }
 

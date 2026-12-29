@@ -1,4 +1,4 @@
-/* Shared real-data helpers for the token-usage dashboard. */
+/* Shared real-data helpers for the quota dashboard. */
 (function () {
   const intFmt = new Intl.NumberFormat('en-US');
   const pkrFmt = new Intl.NumberFormat('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
@@ -100,7 +100,7 @@
   }
 
   function monthlySeries() {
-    const D = window.TOKEN_USAGE;
+    const D = window.QUOTA;
     if (!D || !D.daily) return [];
     const buckets = new Map();
     D.daily.forEach(function (d) {
@@ -123,7 +123,7 @@
   }
 
   function dailySeries() {
-    const D = window.TOKEN_USAGE;
+    const D = window.QUOTA;
     if (!D || !D.daily || !D.daily.length) return [];
     const map = new Map(D.daily.map(function (d) { return [d.date, d]; }));
     const dates = D.daily.map(function (d) { return d.date; }).sort();
@@ -175,7 +175,7 @@
   }
 
   window.TU = {
-    get data() { return window.TOKEN_USAGE; },
+    get data() { return window.QUOTA; },
     num: num,
     compact: compact,
     pct: pct,

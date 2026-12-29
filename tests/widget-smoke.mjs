@@ -81,7 +81,7 @@ run('ui/common.js');
 run('ui/widget.js');
 assert.equal(typeof sandbox.TUWidget.applySnapshot, 'function');
 const widget = sandbox.TUWidget;
-widget.applySnapshot(sandbox.TOKEN_USAGE);
+widget.applySnapshot(sandbox.QUOTA);
 
 assert.equal(getEl('#today-tokens').textContent, '405,726');
 assert.ok(getEl('#today-date').textContent.includes('24 Dec'));
@@ -142,7 +142,7 @@ sandbox.__TAURI__ = {
     invoke(name) {
       calls.push(name);
       if (name === 'get_app_settings') return Promise.resolve({ fx_pkr_per_usd: 278.5, widget_visible: true });
-      if (name === 'load_snapshot') return Promise.resolve(sandbox.TOKEN_USAGE);
+      if (name === 'load_snapshot') return Promise.resolve(sandbox.QUOTA);
       return Promise.resolve();
     }
   },

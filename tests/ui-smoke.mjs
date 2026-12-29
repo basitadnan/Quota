@@ -119,7 +119,7 @@ run('ui/dashboard.js');
 run('ui/explorer.js');
 assert.equal(typeof sandbox.TU.render, 'function');
 assert.equal(typeof sandbox.TU.renderExplorer, 'function');
-assert.equal(sandbox.TOKEN_USAGE.periods.all.total.tokens, 12345678);
+assert.equal(sandbox.QUOTA.periods.all.total.tokens, 12345678);
 
 // 4. Render without errors and verify model-rate USD/PKR estimates.
 sandbox.TU.setFx(278.5);

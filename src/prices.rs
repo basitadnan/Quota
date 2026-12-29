@@ -170,7 +170,7 @@ pub fn ensure_config(path: &Path, models: &[(String, String)]) -> Result<bool> {
     }
 
     let mut out = String::new();
-    out.push_str("# token-usage estimated prices: USD per 1,000,000 tokens.\n");
+    out.push_str("# quota estimated prices: USD per 1,000,000 tokens.\n");
     out.push_str("# Rates apply per model family to every variant; `free` variant tags are ignored.\n");
     out.push_str("# Input and output are required for an estimate; cache_read/cache_write fall back to input.\n");
     out.push_str("# Reasoning tokens are billed at the `output` rate. Edit a value to override the built-in list price.\n\n");
@@ -309,7 +309,7 @@ output = 2.0
             .unwrap()
             .as_nanos();
         let dir = std::env::temp_dir().join(format!(
-            "token-usage-prices-{}-{nanos}",
+            "quota-prices-{}-{nanos}",
             std::process::id()
         ));
         fs::create_dir_all(&dir).unwrap();

@@ -48,7 +48,7 @@ pub fn install(app: &App) -> Result<(), String> {
 
     TrayIconBuilder::new()
         .icon(icon)
-        .tooltip("Token Usage")
+        .tooltip("Quota")
         .menu(&menu)
         .show_menu_on_left_click(false)
         .on_menu_event(move |app, event| match event.id.as_ref() {

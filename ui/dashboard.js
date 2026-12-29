@@ -12,7 +12,7 @@
   ];
   const state = { range: 'all', fx: 278.5, shownTokens: null };
 
-  function data() { return window.TOKEN_USAGE; }
+  function data() { return window.QUOTA; }
   function fx() { return Number(state.fx) || 278.5; }
   function prefersReducedMotion() {
     try {
