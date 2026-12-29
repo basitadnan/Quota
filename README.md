@@ -13,7 +13,7 @@ npm ci
 npm run app:build
 ```
 
-The installer writes `src-tauri/target/release/bundle/nsis/`. For development:
+The installer writes `target/release/bundle/nsis/`. For development:
 
 ```bash
 npm run app:dev
