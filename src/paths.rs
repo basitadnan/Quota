@@ -12,6 +12,7 @@ pub struct AppPaths {
     pub settings_path: PathBuf,
     pub downloads_dir: PathBuf,
     pub opencode_path: PathBuf,
+    pub zcode_path: PathBuf,
     pub workbuddy_roots: Vec<PathBuf>,
 }
 
@@ -43,6 +44,11 @@ impl AppPaths {
                 .join("share")
                 .join("opencode")
                 .join("opencode.db"),
+            zcode_path: home
+                .join(".zcode")
+                .join("cli")
+                .join("db")
+                .join("db.sqlite"),
             workbuddy_roots: workbuddy::default_roots(home),
         }
     }
@@ -76,6 +82,13 @@ mod tests {
                 .join("share")
                 .join("opencode")
                 .join("opencode.db")
+        );
+        assert_eq!(
+            paths.zcode_path,
+            home.join(".zcode")
+                .join("cli")
+                .join("db")
+                .join("db.sqlite")
         );
         assert_eq!(paths.workbuddy_roots, workbuddy::default_roots(home));
     }

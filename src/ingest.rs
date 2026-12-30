@@ -7,12 +7,13 @@ use crate::paths::AppPaths;
 use crate::prices::{self, PriceBook};
 use crate::snapshot::{self, BuildInfo, ScanInfo, Snapshot};
 use crate::store::Store;
-use crate::{opencode, workbuddy, Result};
+use crate::{opencode, workbuddy, zcode, Result};
 
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct RefreshReport {
     pub opencode_count: usize,
     pub workbuddy_count: usize,
+    pub zcode_count: usize,
     pub stored_count: usize,
     pub warnings: Vec<String>,
     pub config_created: bool,
@@ -33,6 +34,7 @@ pub fn refresh(paths: &AppPaths, rescan: bool) -> Result<RefreshOutcome> {
     let mut warnings = Vec::new();
     let mut opencode_count = 0usize;
     let mut workbuddy_count = 0usize;
+    let mut zcode_count = 0usize;
 
     if rescan {
         if paths.opencode_path.is_file() {
@@ -66,6 +68,24 @@ pub fn refresh(paths: &AppPaths, rescan: bool) -> Result<RefreshOutcome> {
             workbuddy_count = scanned.events.len();
             source_events.extend(scanned.events);
         }
+
+        if paths.zcode_path.is_file() {
+            match zcode::scan(&paths.zcode_path) {
+                Ok(events) => {
+                    zcode_count = events.len();
+                    source_events.extend(events);
+                }
+                Err(error) => warnings.push(format!(
+                    "ZCode scan failed for {}: {error}",
+                    paths.zcode_path.display()
+                )),
+            }
+        } else {
+            warnings.push(format!(
+                "ZCode database not found: {}",
+                paths.zcode_path.display()
+            ));
+        }
     }
 
     let mut store = Store::open(&paths.database_path)?;
@@ -84,6 +104,7 @@ pub fn refresh(paths: &AppPaths, rescan: bool) -> Result<RefreshOutcome> {
         report: RefreshReport {
             opencode_count,
             workbuddy_count,
+            zcode_count,
             stored_count,
             warnings,
             config_created,
@@ -111,6 +132,7 @@ pub fn snapshot(paths: &AppPaths, rescan: bool) -> Result<Snapshot> {
         scanned: ScanInfo {
             opencode: report.opencode_count,
             workbuddy: report.workbuddy_count,
+            zcode: report.zcode_count,
             stored: report.stored_count,
         },
         database_path: Some(paths.database_path.display().to_string()),
@@ -161,9 +183,10 @@ mod tests {
         let first = refresh(&paths, true).unwrap();
         assert_eq!(first.report.opencode_count, 0);
         assert_eq!(first.report.workbuddy_count, 0);
+        assert_eq!(first.report.zcode_count, 0);
         assert_eq!(first.report.stored_count, 0);
         assert!(first.report.config_created);
-        assert_eq!(first.report.warnings.len(), 2);
+        assert_eq!(first.report.warnings.len(), 3);
         assert!(first.events.is_empty());
         assert!(paths.prices_path.is_file());
 
@@ -185,6 +208,7 @@ mod tests {
         );
         assert_eq!(snapshot.meta.scanned.stored, 1);
         assert_eq!(snapshot.meta.scanned.opencode, 0);
+        assert_eq!(snapshot.meta.scanned.zcode, 0);
 
         let prices_file = ensure_prices_file(&paths).unwrap();
         assert_eq!(prices_file, paths.prices_path);

@@ -93,6 +93,21 @@ pub fn workbuddy_variant(raw_model: &str) -> String {
     format!("workbuddy/{raw}")
 }
 
+pub fn zcode_variant(provider: Option<&str>, model_id: &str, variant: Option<&str>) -> String {
+    let tier = variant
+        .map(str::trim)
+        .filter(|s| !s.is_empty())
+        .map(str::to_string)
+        .or_else(|| {
+            provider
+                .map(str::trim)
+                .filter(|s| !s.is_empty())
+                .map(str::to_string)
+        })
+        .unwrap_or_else(|| "unknown".to_string());
+    format!("zcode/{tier}/{model_id}")
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
