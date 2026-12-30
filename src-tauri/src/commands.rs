@@ -28,6 +28,7 @@ impl AppState {
 pub struct RefreshStatus {
     pub opencode_scanned: usize,
     pub workbuddy_scanned: usize,
+    pub zcode_scanned: usize,
     pub stored_events: usize,
     pub warnings: Vec<String>,
     pub prices_created: bool,
@@ -44,6 +45,8 @@ pub struct Diagnostics {
     pub settings_exists: bool,
     pub opencode_path: String,
     pub opencode_exists: bool,
+    pub zcode_path: String,
+    pub zcode_exists: bool,
     pub workbuddy_roots: Vec<String>,
     pub downloads_dir: String,
     pub settings: settings::Settings,
@@ -67,6 +70,7 @@ pub fn refresh_value(paths: &AppPaths) -> Result<(Value, RefreshStatus), String>
         scanned: quota::snapshot::ScanInfo {
             opencode: outcome.report.opencode_count,
             workbuddy: outcome.report.workbuddy_count,
+            zcode: outcome.report.zcode_count,
             stored: outcome.report.stored_count,
         },
         database_path: Some(paths.database_path.display().to_string()),
@@ -78,6 +82,7 @@ pub fn refresh_value(paths: &AppPaths) -> Result<(Value, RefreshStatus), String>
     let status = RefreshStatus {
         opencode_scanned: outcome.report.opencode_count,
         workbuddy_scanned: outcome.report.workbuddy_count,
+        zcode_scanned: outcome.report.zcode_count,
         stored_events: outcome.report.stored_count,
         warnings: outcome.report.warnings,
         prices_created: outcome.report.config_created,
@@ -118,6 +123,8 @@ pub fn diagnostics_value(paths: &AppPaths) -> Diagnostics {
         settings_exists: paths.settings_path.is_file(),
         opencode_path: display(&paths.opencode_path),
         opencode_exists: paths.opencode_path.is_file(),
+        zcode_path: display(&paths.zcode_path),
+        zcode_exists: paths.zcode_path.is_file(),
         workbuddy_roots: paths.workbuddy_roots.iter().map(|p| display(p)).collect(),
         downloads_dir: display(&paths.downloads_dir),
         settings: get_settings(paths),
@@ -299,7 +306,7 @@ mod tests {
         assert_eq!(empty["periods"]["all"]["total"]["tokens"], 0);
         assert_eq!(empty["models"].as_array().unwrap().len(), 0);
         assert!(empty["peak"].is_null());
-        assert_eq!(empty["meta"]["warnings"].as_array().unwrap().len(), 2);
+        assert_eq!(empty["meta"]["warnings"].as_array().unwrap().len(), 3);
         assert!(empty["meta"]["prices_path"].as_str().unwrap().ends_with("prices.toml"));
         cleanup(&empty_paths);
 
@@ -366,7 +373,7 @@ mod tests {
         let (snapshot, status) = refresh_value(&paths).unwrap();
         assert_eq!(snapshot["meta"]["scanned"]["stored"], 0);
         assert!(status.prices_created);
-        assert_eq!(status.warnings.len(), 2);
+        assert_eq!(status.warnings.len(), 3);
         assert_eq!(ensure_prices(&paths).unwrap(), paths.prices_path);
 
         let json = export_value(&paths, "json").unwrap();

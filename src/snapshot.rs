@@ -27,6 +27,7 @@ pub struct Metric {
 pub struct ToolTokens {
     pub opencode: i64,
     pub workbuddy: i64,
+    pub zcode: i64,
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize)]
@@ -46,6 +47,7 @@ pub struct DayRow {
     pub date: String,
     pub opencode: i64,
     pub workbuddy: i64,
+    pub zcode: i64,
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize)]
@@ -55,6 +57,7 @@ pub struct PeakRow {
     pub date: String,
     pub opencode: i64,
     pub workbuddy: i64,
+    pub zcode: i64,
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize)]
@@ -71,6 +74,7 @@ pub struct VariantRow {
 pub struct ToolPeriod {
     pub opencode: Metric,
     pub workbuddy: Metric,
+    pub zcode: Metric,
     pub total: Metric,
 }
 
@@ -85,12 +89,14 @@ pub struct Periods {
 pub struct RangeInfo {
     pub opencode: Option<[String; 2]>,
     pub workbuddy: Option<[String; 2]>,
+    pub zcode: Option<[String; 2]>,
 }
 
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize)]
 pub struct ScanInfo {
     pub opencode: usize,
     pub workbuddy: usize,
+    pub zcode: usize,
     pub stored: usize,
 }
 
@@ -193,6 +199,7 @@ impl Accum {
 struct PeriodAgg {
     opencode: Accum,
     workbuddy: Accum,
+    zcode: Accum,
     total: Accum,
 }
 
@@ -202,6 +209,7 @@ impl PeriodAgg {
         match event.tool.as_str() {
             "opencode" => self.opencode.add(event, cost),
             "workbuddy" => self.workbuddy.add(event, cost),
+            "zcode" => self.zcode.add(event, cost),
             _ => {}
         }
     }
@@ -210,6 +218,7 @@ impl PeriodAgg {
         ToolPeriod {
             opencode: self.opencode.metric(),
             workbuddy: self.workbuddy.metric(),
+            zcode: self.zcode.metric(),
             total: self.total.metric(),
         }
     }
@@ -221,6 +230,7 @@ struct ModelAgg {
     accum: Accum,
     opencode_tokens: i64,
     workbuddy_tokens: i64,
+    zcode_tokens: i64,
     variants: BTreeSet<String>,
 }
 
@@ -237,6 +247,7 @@ struct DayAgg {
     period: PeriodAgg,
     opencode: i64,
     workbuddy: i64,
+    zcode: i64,
 }
 
 pub fn build(
@@ -280,6 +291,7 @@ pub fn build(
         match event.tool.as_str() {
             "opencode" => day.opencode += event.total_tokens(),
             "workbuddy" => day.workbuddy += event.total_tokens(),
+            "zcode" => day.zcode += event.total_tokens(),
             _ => {}
         }
 
@@ -292,6 +304,7 @@ pub fn build(
         match event.tool.as_str() {
             "opencode" => model.opencode_tokens += event.total_tokens(),
             "workbuddy" => model.workbuddy_tokens += event.total_tokens(),
+            "zcode" => model.zcode_tokens += event.total_tokens(),
             _ => {}
         }
 
@@ -316,6 +329,7 @@ pub fn build(
             date: date.format("%Y-%m-%d").to_string(),
             opencode: day.opencode,
             workbuddy: day.workbuddy,
+            zcode: day.zcode,
         })
         .collect();
 
@@ -331,6 +345,7 @@ pub fn build(
             date: date.format("%Y-%m-%d").to_string(),
             opencode: day.opencode,
             workbuddy: day.workbuddy,
+            zcode: day.zcode,
         });
 
     let mut model_rows: Vec<ModelRow> = models
@@ -343,6 +358,7 @@ pub fn build(
             tool_tokens: ToolTokens {
                 opencode: model.opencode_tokens,
                 workbuddy: model.workbuddy_tokens,
+                zcode: model.zcode_tokens,
             },
             variants: model.variants.into_iter().collect(),
         })
@@ -432,10 +448,10 @@ fn date_range(days: &BTreeMap<NaiveDate, DayAgg>) -> RangeInfo {
         let mut first: Option<NaiveDate> = None;
         let mut last: Option<NaiveDate> = None;
         for (date, day) in days {
-            let tokens = if tool == "opencode" {
-                day.opencode
-            } else {
-                day.workbuddy
+            let tokens = match tool {
+                "opencode" => day.opencode,
+                "workbuddy" => day.workbuddy,
+                _ => day.zcode,
             };
             if tokens > 0 {
                 if first.is_none() {
@@ -455,6 +471,7 @@ fn date_range(days: &BTreeMap<NaiveDate, DayAgg>) -> RangeInfo {
     RangeInfo {
         opencode: range_for("opencode"),
         workbuddy: range_for("workbuddy"),
+        zcode: range_for("zcode"),
     }
 }
 
@@ -554,36 +571,53 @@ mod tests {
                 50,
                 50,
             ),
+            event(
+                "zcode",
+                "zc-1",
+                today,
+                "kimi-k3.2-flash",
+                "Kimi K3.2 Flash",
+                "zcode/max/kimi-k3.2-flash",
+                600,
+                400,
+                100,
+                0,
+            ),
         ];
 
         let snapshot = build(&events, &prices, today_date, &BuildInfo::default());
 
-        assert_eq!(snapshot.periods.today.total.requests, 1);
-        assert_eq!(snapshot.periods.today.total.tokens, 3_500);
+        assert_eq!(snapshot.periods.today.total.requests, 2);
+        assert_eq!(snapshot.periods.today.total.tokens, 4_600);
         assert_eq!(snapshot.periods.today.workbuddy.tokens, 3_500);
-        assert_eq!(snapshot.periods.month.total.requests, 2);
-        assert_eq!(snapshot.periods.month.total.tokens, 5_600);
-        assert_eq!(snapshot.periods.all.total.requests, 3);
-        assert_eq!(snapshot.periods.all.total.tokens, 7_700);
+        assert_eq!(snapshot.periods.today.zcode.tokens, 1_100);
+        assert_eq!(snapshot.periods.month.total.requests, 3);
+        assert_eq!(snapshot.periods.month.total.tokens, 6_700);
+        assert_eq!(snapshot.periods.all.total.requests, 4);
+        assert_eq!(snapshot.periods.all.total.tokens, 8_800);
         assert_eq!(snapshot.periods.all.opencode.tokens, 2_100);
+        assert_eq!(snapshot.periods.all.zcode.tokens, 1_100);
 
         assert_eq!(snapshot.daily.len(), 3);
         assert_eq!(snapshot.daily[0].date, "2026-11-17");
         assert_eq!(snapshot.daily[0].metric.tokens, 2_100);
         assert_eq!(snapshot.daily[2].date, "2026-12-24");
         assert_eq!(snapshot.daily[2].workbuddy, 3_500);
+        assert_eq!(snapshot.daily[2].zcode, 1_100);
 
-        assert_eq!(snapshot.models.len(), 2);
+        assert_eq!(snapshot.models.len(), 3);
         assert_eq!(snapshot.models[0].model_name, "DeepSeek V4.1 Flash");
         assert_eq!(snapshot.models[0].metric.tokens, 5_600);
         assert_eq!(snapshot.models[0].tool_tokens.opencode, 2_100);
         assert_eq!(snapshot.models[0].tool_tokens.workbuddy, 3_500);
+        assert_eq!(snapshot.models[0].tool_tokens.zcode, 0);
         assert_eq!(snapshot.models[0].variants.len(), 2);
 
         let peak = snapshot.peak.expect("peak day");
         assert_eq!(peak.date, "2026-12-24");
-        assert_eq!(peak.metric.tokens, 3_500);
+        assert_eq!(peak.metric.tokens, 4_600);
         assert_eq!(peak.workbuddy, 3_500);
+        assert_eq!(peak.zcode, 1_100);
 
         // Zero-token events are ignored rather than creating empty peers.
         let mut ignored = vec![event(
@@ -600,8 +634,8 @@ mod tests {
         )];
         ignored.extend(events.clone());
         let filtered = build(&ignored, &prices, today_date, &BuildInfo::default());
-        assert_eq!(filtered.periods.all.total.requests, 3);
-        assert_eq!(filtered.models.len(), 2);
+        assert_eq!(filtered.periods.all.total.requests, 4);
+        assert_eq!(filtered.models.len(), 3);
     }
 
     #[test]
@@ -720,6 +754,7 @@ output = 0.0
         assert_eq!(snapshot.meta.last_event, "No events yet");
         assert!(snapshot.meta.range.opencode.is_none());
         assert!(snapshot.meta.range.workbuddy.is_none());
+        assert!(snapshot.meta.range.zcode.is_none());
         assert_eq!(snapshot.today, "2026-12-24");
         assert_eq!(snapshot.meta.snapshot_label, "24 Dec 2026");
     }
@@ -767,6 +802,7 @@ output = 0.0
             scanned: ScanInfo {
                 opencode: 24,
                 workbuddy: 3,
+                zcode: 5,
                 stored: 27,
             },
             database_path: Some("usage.db".to_string()),

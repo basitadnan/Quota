@@ -52,6 +52,7 @@ impl Totals {
 struct Agg {
     opencode: Totals,
     workbuddy: Totals,
+    zcode: Totals,
     total: Totals,
 }
 
@@ -61,6 +62,7 @@ impl Agg {
         match event.tool.as_str() {
             "opencode" => self.opencode.add(event, cost),
             "workbuddy" => self.workbuddy.add(event, cost),
+            "zcode" => self.zcode.add(event, cost),
             _ => {}
         }
     }
@@ -125,6 +127,7 @@ pub fn render(events: &[UsageEvent], prices: &PriceBook, today: NaiveDate, offse
         let rows = vec![
             tool_row("OpenCode", &agg.opencode),
             tool_row("WorkBuddy", &agg.workbuddy),
+            tool_row("ZCode", &agg.zcode),
             tool_row("Total", &agg.total),
         ];
         out.push_str(&render_table(&headers, &rows));

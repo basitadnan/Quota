@@ -44,8 +44,11 @@ fn run() -> Result<()> {
     }
 
     println!(
-        "\nIngested {} OpenCode + {} WorkBuddy records this run; {} requests stored.",
-        outcome.report.opencode_count, outcome.report.workbuddy_count, outcome.report.stored_count
+        "\nIngested {} OpenCode + {} WorkBuddy + {} ZCode records this run; {} requests stored.",
+        outcome.report.opencode_count,
+        outcome.report.workbuddy_count,
+        outcome.report.zcode_count,
+        outcome.report.stored_count
     );
     println!("Database: {}", paths.database_path.display());
     println!("Config:   {}", paths.prices_path.display());
