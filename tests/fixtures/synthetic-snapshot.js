@@ -24,16 +24,27 @@ window.QUOTA = {
         "cost_state": "known",
         "known_cost": 0.102172
       },
-      "total": {
-        "requests": 19,
-        "new_input": 48687,
-        "cache_read": 292123,
+      "zcode": {
+        "requests": 2,
+        "new_input": 5000,
+        "cache_read": 30000,
         "cache_write": 0,
-        "output": 32458,
-        "reasoning": 32458,
-        "tokens": 405726,
+        "output": 3333,
+        "reasoning": 3334,
+        "tokens": 41667,
         "cost_state": "known",
-        "known_cost": 0.150253
+        "known_cost": 0.015042
+      },
+      "total": {
+        "requests": 21,
+        "new_input": 53687,
+        "cache_read": 322123,
+        "cache_write": 0,
+        "output": 35791,
+        "reasoning": 35792,
+        "tokens": 447393,
+        "cost_state": "known",
+        "known_cost": 0.165295
       }
     },
     "month": {
@@ -59,16 +70,27 @@ window.QUOTA = {
         "cost_state": "known",
         "known_cost": 2.649196
       },
-      "total": {
-        "requests": 473,
-        "new_input": 1262397,
-        "cache_read": 7574381,
+      "zcode": {
+        "requests": 20,
+        "new_input": 50000,
+        "cache_read": 300000,
         "cache_write": 0,
-        "output": 841598,
-        "reasoning": 841597,
-        "tokens": 10519973,
+        "output": 33333,
+        "reasoning": 33334,
+        "tokens": 416667,
         "cost_state": "known",
-        "known_cost": 3.895876
+        "known_cost": 0.150416
+      },
+      "total": {
+        "requests": 493,
+        "new_input": 1312397,
+        "cache_read": 7874381,
+        "cache_write": 0,
+        "output": 874931,
+        "reasoning": 874931,
+        "tokens": 10936640,
+        "cost_state": "known",
+        "known_cost": 4.046292
       }
     },
     "all": {
@@ -94,16 +116,27 @@ window.QUOTA = {
         "cost_state": "known",
         "known_cost": 2.671832
       },
-      "total": {
-        "requests": 420,
-        "new_input": 1481481,
-        "cache_read": 8888888,
+      "zcode": {
+        "requests": 25,
+        "new_input": 60000,
+        "cache_read": 360000,
         "cache_write": 0,
-        "output": 987654,
-        "reasoning": 987655,
-        "tokens": 12345678,
+        "output": 40000,
+        "reasoning": 40000,
+        "tokens": 500000,
         "cost_state": "known",
-        "known_cost": 4.571992
+        "known_cost": 0.1805
+      },
+      "total": {
+        "requests": 445,
+        "new_input": 1541481,
+        "cache_read": 9248888,
+        "cache_write": 0,
+        "output": 1027654,
+        "reasoning": 1027655,
+        "tokens": 12845678,
+        "cost_state": "known",
+        "known_cost": 4.752492
       }
     }
   },

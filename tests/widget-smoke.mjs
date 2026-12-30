@@ -83,17 +83,19 @@ assert.equal(typeof sandbox.TUWidget.applySnapshot, 'function');
 const widget = sandbox.TUWidget;
 widget.applySnapshot(sandbox.QUOTA);
 
-assert.equal(getEl('#today-tokens').textContent, '405,726');
+assert.equal(getEl('#today-tokens').textContent, '447,393');
 assert.ok(getEl('#today-date').textContent.includes('24 Dec'));
-assert.equal(getEl('#cost-usd').textContent, '$0.1503');
-assert.equal(getEl('#cost-pkr').textContent, 'PKR 41.85');
+assert.equal(getEl('#cost-usd').textContent, '$0.1653');
+assert.equal(getEl('#cost-pkr').textContent, 'PKR 46.03');
 assert.equal(getEl('#cost-note').textContent, 'FX 278.5');
 assert.ok(getEl('#cost-usd').className.includes('known'));
 assert.equal(getEl('#opencode-tokens').textContent, '129.83K');
 assert.equal(getEl('#workbuddy-tokens').textContent, '275.89K');
-assert.equal(getEl('#opencode-share').textContent, '32.0%');
-assert.equal(getEl('#workbuddy-share').textContent, '68.0%');
-assert.ok(getEl('#split-oc').style.width.startsWith('32.0'));
+assert.equal(getEl('#zcode-tokens').textContent, '41.67K');
+assert.equal(getEl('#opencode-share').textContent, '29.0%');
+assert.equal(getEl('#workbuddy-share').textContent, '61.7%');
+assert.equal(getEl('#zcode-share').textContent, '9.3%');
+assert.ok(getEl('#split-oc').style.width.startsWith('29.0'));
 assert.equal(getEl('#top-model').textContent, 'DeepSeek V4.1 Flash');
 assert.match(getEl('#updated').textContent, /^Updated \d{2}:\d{2}$/);
 

@@ -2,7 +2,7 @@
 
 Quota is local-only.
 
-- It reads local SQLite / JSONL history produced by OpenCode and WorkBuddy on this machine.
+- It reads local SQLite / JSONL history produced by OpenCode, WorkBuddy and ZCode on this machine.
 - It writes `usage.db`, `prices.toml`, and `settings.json` under `%LOCALAPPDATA%\quota\` and `%APPDATA%\quota\`.
 - Exports (JSON / CSV) go to your Downloads folder only when you click Export.
 - There are no network requests for usage data, no account, no telemetry, and no auto-updater.

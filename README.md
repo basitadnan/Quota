@@ -2,7 +2,7 @@
 
 **Where did all those tokens go?**
 
-Quota is a local-first Windows dashboard that turns your OpenCode and WorkBuddy history into a clear picture of what you used, when you used it and what it likely cost.
+Quota is a local-first Windows dashboard that turns your OpenCode, WorkBuddy and ZCode history into a clear picture of what you used, when you used it and what it likely cost.
 
 No account. No cloud sync. No telemetry. Your data stays on your machine.
 

@@ -119,15 +119,15 @@ run('ui/dashboard.js');
 run('ui/explorer.js');
 assert.equal(typeof sandbox.TU.render, 'function');
 assert.equal(typeof sandbox.TU.renderExplorer, 'function');
-assert.equal(sandbox.QUOTA.periods.all.total.tokens, 12345678);
+assert.equal(sandbox.QUOTA.periods.all.total.tokens, 12845678);
 
 // 4. Render without errors and verify model-rate USD/PKR estimates.
 sandbox.TU.setFx(278.5);
 sandbox.TU.render();
-assert.equal(getEl('#total-exact').textContent, '12,345,678');
+assert.equal(getEl('#total-exact').textContent, '12,845,678');
 assert.equal(getEl('#fx-value').textContent, '278.5');
-assert.equal(getEl('#cost-usd').textContent, '$4.5720');
-assert.equal(getEl('#cost-pkr').textContent, 'PKR 1,273.30');
+assert.equal(getEl('#cost-usd').textContent, '$4.7525');
+assert.equal(getEl('#cost-pkr').textContent, 'PKR 1,323.57');
 assert.equal(getEl('#cost-usd-state').textContent, 'Estimated');
 assert.ok(!String(getEl('#cost-usd').textContent).includes('$0.0000'), 'never show a fake $0');
 assert.ok(getEl('#model-list').innerHTML.includes('DeepSeek V4.1 Flash'));
@@ -143,12 +143,12 @@ assert.ok(html.includes('seg-thumb'), 'range control must include the sliding th
 
 // 4b. Range switching updates estimates synchronously when rAF is unavailable.
 sandbox.TU.selectRange('today');
-assert.equal(getEl('#total-exact').textContent, '405,726');
-assert.equal(getEl('#cost-usd').textContent, '$0.1503');
-assert.equal(getEl('#cost-pkr').textContent, 'PKR 41.85');
+assert.equal(getEl('#total-exact').textContent, '447,393');
+assert.equal(getEl('#cost-usd').textContent, '$0.1653');
+assert.equal(getEl('#cost-pkr').textContent, 'PKR 46.03');
 assert.equal(getEl('#range-chip').textContent, 'Day · 12-24');
 sandbox.TU.selectRange('all');
-assert.equal(getEl('#total-exact').textContent, '12,345,678');
+assert.equal(getEl('#total-exact').textContent, '12,845,678');
 
 // 5. Explorer search and sort.
 sandbox.TU.explorerState.query = 'deepseek';

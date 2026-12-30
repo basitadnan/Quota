@@ -3,7 +3,7 @@
 ## Root crate (`quota`)
 
 - `model` — `UsageEvent` and token totals
-- `opencode` / `workbuddy` — read-only scanners for local history sources
+- `opencode` / `workbuddy` / `zcode` — read-only scanners for local history sources
 - `store` — SQLite store with upsert by `(tool, request_id)`
 - `prices` — built-in model rate catalog overlaid by `prices.toml`, `ensure_config` on first run
 - `snapshot` — pure aggregation into the serializable `Snapshot` (periods, models, daily, peak, variants, meta)

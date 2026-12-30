@@ -46,6 +46,7 @@ output = 0.0
             scanned: ScanInfo {
                 opencode: 0,
                 workbuddy: 3,
+                zcode: 0,
                 stored: 3,
             },
             database_path: Some("usage.db".into()),
