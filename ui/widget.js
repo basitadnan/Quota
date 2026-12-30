@@ -57,9 +57,11 @@
     const total = today.total || {};
     const oc = today.opencode || {};
     const wb = today.workbuddy || {};
+    const zc = today.zcode || {};
     const totalTokens = Number(total.tokens || 0);
     const ocTokens = Number(oc.tokens || 0);
     const wbTokens = Number(wb.tokens || 0);
+    const zcTokens = Number(zc.tokens || 0);
     const iso = (D.meta && D.meta.today) || D.today || '';
 
     const dateEl = $('#today-date');
@@ -104,10 +106,17 @@
       wbEl.textContent = TU.compact(wbTokens, 2);
       wbEl.title = TU.num(wbTokens) + ' WorkBuddy tokens today';
     }
+    const zcEl = $('#zcode-tokens');
+    if (zcEl) {
+      zcEl.textContent = TU.compact(zcTokens, 2);
+      zcEl.title = TU.num(zcTokens) + ' ZCode tokens today';
+    }
     const ocShare = $('#opencode-share');
     if (ocShare) ocShare.textContent = TU.pct(ocTokens, totalTokens);
     const wbShare = $('#workbuddy-share');
     if (wbShare) wbShare.textContent = TU.pct(wbTokens, totalTokens);
+    const zcShare = $('#zcode-share');
+    if (zcShare) zcShare.textContent = TU.pct(zcTokens, totalTokens);
     const bar = $('#split-oc');
     if (bar) bar.style.width = (totalTokens > 0 ? (ocTokens / totalTokens) * 100 : 0).toFixed(1) + '%';
 

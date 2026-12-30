@@ -6,6 +6,7 @@
   --faint: #a9bfdb;
   --accent: #55d7ff;
   --accent-2: #5c8dff;
+  --accent-3: #b794ff;
   --teal: #38e2c2;
 }
 
@@ -233,6 +234,7 @@ body {
 .dot { width: 6px; height: 6px; flex: 0 0 auto; display: inline-block; border-radius: 50%; }
 .dot.oc { background: var(--accent); box-shadow: 0 0 8px rgba(85, 215, 255, 0.55); }
 .dot.wb { background: var(--accent-2); box-shadow: 0 0 8px rgba(92, 141, 255, 0.55); }
+.dot.zc { background: var(--accent-3); box-shadow: 0 0 8px rgba(183, 148, 255, 0.55); }
 
 .split-bar {
   height: 4px;

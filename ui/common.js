@@ -106,12 +106,13 @@
     D.daily.forEach(function (d) {
       const key = d.date.slice(0, 7);
       if (!buckets.has(key)) {
-        buckets.set(key, { month: key, tokens: 0, opencode: 0, workbuddy: 0, requests: 0 });
+        buckets.set(key, { month: key, tokens: 0, opencode: 0, workbuddy: 0, zcode: 0, requests: 0 });
       }
       const b = buckets.get(key);
       b.tokens += d.tokens;
       b.opencode += d.opencode;
       b.workbuddy += d.workbuddy;
+      b.zcode += d.zcode || 0;
       b.requests += d.requests;
     });
     return Array.from(buckets.values()).map(function (b) {
@@ -132,7 +133,7 @@
     const out = [];
     for (let t = start; t <= end; t += 86400000) {
       const iso = new Date(t).toISOString().slice(0, 10);
-      out.push(map.get(iso) || { date: iso, tokens: 0, opencode: 0, workbuddy: 0, requests: 0 });
+      out.push(map.get(iso) || { date: iso, tokens: 0, opencode: 0, workbuddy: 0, zcode: 0, requests: 0 });
     }
     return out;
   }

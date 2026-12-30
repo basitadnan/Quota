@@ -299,12 +299,14 @@ html[data-theme="light"] .cost-box.pkr { border-color: rgba(14, 159, 138, 0.25);
 .peak-split { display: flex; gap: 3px; height: 6px; border-radius: 99px; overflow: hidden; background: var(--panel-flat); }
 .peak-split .wb { background: var(--accent-2); }
 .peak-split .oc { background: var(--accent); }
+.peak-split .zc { background: var(--accent-3); }
 .peak-meta { display: flex; justify-content: space-between; gap: 8px; flex-wrap: wrap; margin-top: 8px; font-family: var(--mono); font-size: 8.5px; color: var(--muted); }
 .peak-meta span { display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; }
 .peak-meta b { color: var(--soft); font-weight: 500; }
 .dot { display: inline-block; width: 6px; height: 6px; border-radius: 50%; flex: none; }
 .dot.wb { background: var(--accent-2); }
 .dot.oc { background: var(--accent); }
+.dot.zc { background: var(--accent-3); }
 
 /* Chart */
 .chart-head-left { display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; }
@@ -371,8 +373,10 @@ html[data-theme="light"] .heatmap-legend i[data-l="3"] { background: rgba(79, 11
 }
 .app-mark.wb { background: rgba(94, 234, 212, 0.1); border-color: rgba(94, 234, 212, 0.28); color: var(--accent-2); }
 .app-mark.oc { background: rgba(124, 156, 255, 0.1); border-color: rgba(124, 156, 255, 0.3); color: var(--accent); }
+.app-mark.zc { background: rgba(183, 148, 255, 0.1); border-color: rgba(183, 148, 255, 0.3); color: var(--accent-3); }
 html[data-theme="light"] .app-mark.wb { background: rgba(14, 159, 138, 0.1); border-color: rgba(14, 159, 138, 0.3); color: var(--accent-2); }
 html[data-theme="light"] .app-mark.oc { background: rgba(79, 110, 247, 0.1); border-color: rgba(79, 110, 247, 0.3); color: var(--accent); }
+html[data-theme="light"] .app-mark.zc { background: rgba(139, 92, 246, 0.1); border-color: rgba(139, 92, 246, 0.3); color: var(--accent-3); }
 .app-id { flex: 1; min-width: 0; }
 .app-name { display: flex; align-items: center; gap: 7px; font-size: 13.5px; font-weight: 600; letter-spacing: -0.015em; white-space: nowrap; }
 .rank-dot { font-family: var(--mono); font-size: 8px; font-weight: 500; color: var(--muted); letter-spacing: 0.03em; }
@@ -384,6 +388,7 @@ html[data-theme="light"] .app-mark.oc { background: rgba(79, 110, 247, 0.1); bor
 .app-track span { display: block; height: 100%; border-radius: 99px; transition: width 0.5s var(--ease); }
 .app-row.wb .app-track span { background: linear-gradient(90deg, var(--accent-2), rgba(94, 234, 212, 0.45)); }
 .app-row.oc .app-track span { background: linear-gradient(90deg, var(--accent), rgba(124, 156, 255, 0.45)); }
+.app-row.zc .app-track span { background: linear-gradient(90deg, var(--accent-3), rgba(183, 148, 255, 0.45)); }
 .app-foot {
   display: flex; justify-content: space-between; align-items: center; gap: 6px 14px; flex-wrap: wrap;
   margin-top: 8px; font-family: var(--mono); font-size: 8.5px; line-height: 1.5; color: var(--muted);
@@ -468,6 +473,7 @@ html[data-theme="light"] .app-mark.oc { background: rgba(79, 110, 247, 0.1); bor
   letter-spacing: 0.05em; text-transform: uppercase; background: rgba(124, 156, 255, 0.14); color: var(--accent);
 }
 .variant-tool.workbuddy { background: rgba(94, 234, 212, 0.14); color: var(--accent-2); }
+.variant-tool.zcode { background: rgba(183, 148, 255, 0.14); color: var(--accent-3); }
 .variant-key { font-family: var(--mono); font-size: 9.5px; color: var(--soft); word-break: break-all; }
 .variant-tokens { margin-left: auto; font-family: var(--mono); font-size: 9.5px; color: var(--muted); }
 .variant-rates { margin-top: 4px; font-family: var(--mono); font-size: 9px; color: var(--muted); }

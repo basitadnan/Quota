@@ -204,7 +204,8 @@
     TU.setText('#apps-kicker', 'Token per app · ' + cfg.appChip.toLowerCase());
     const apps = [
       { name: 'WorkBuddy', mark: 'W', cls: 'wb', data: period.workbuddy },
-      { name: 'OpenCode', mark: 'O', cls: 'oc', data: period.opencode }
+      { name: 'OpenCode', mark: 'O', cls: 'oc', data: period.opencode },
+      { name: 'ZCode', mark: 'Z', cls: 'zc', data: period.zcode }
     ].sort(function (a, b) { return b.data.tokens - a.data.tokens; });
     TU.$('#app-list').innerHTML = apps.map(function (a, idx) {
       const d = a.data;
@@ -271,12 +272,16 @@
     if (price) price.title = info.aria;
     const wbShare = p.tokens ? p.workbuddy / p.tokens * 100 : 0;
     const ocShare = p.tokens ? p.opencode / p.tokens * 100 : 0;
+    const zcShare = p.tokens ? (p.zcode || 0) / p.tokens * 100 : 0;
     const wbBar = TU.$('#peak-wb-bar');
     const ocBar = TU.$('#peak-oc-bar');
+    const zcBar = TU.$('#peak-zc-bar');
     if (wbBar) wbBar.style.width = wbShare.toFixed(1) + '%';
     if (ocBar) ocBar.style.width = ocShare.toFixed(1) + '%';
+    if (zcBar) zcBar.style.width = zcShare.toFixed(1) + '%';
     TU.setText('#peak-wb', TU.num(p.workbuddy) + ' · ' + wbShare.toFixed(1) + '%');
     TU.setText('#peak-oc', TU.num(p.opencode) + ' · ' + ocShare.toFixed(1) + '%');
+    TU.setText('#peak-zc', TU.num(p.zcode || 0) + ' · ' + zcShare.toFixed(1) + '%');
   }
 
   function renderTopModel() {
@@ -475,6 +480,7 @@
         '<div class="chart-tip-total">' + TU.num(d.tokens) + ' <span>tokens</span></div>' +
         '<div class="chart-tip-split"><span><i class="dot wb"></i>' + TU.num(d.workbuddy) + '</span>' +
         '<span><i class="dot oc"></i>' + TU.num(d.opencode) + '</span>' +
+        '<span><i class="dot zc"></i>' + TU.num(d.zcode || 0) + '</span>' +
         '<span>' + TU.num(d.requests) + ' req</span></div>';
       const left = Math.max(8, Math.min(rect.width - 190, ratio * rect.width - 90));
       tip.style.left = left + 'px';

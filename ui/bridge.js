@@ -45,7 +45,7 @@
     applySettingsToView();
     const warnings = (data.meta && data.meta.warnings) || [];
     if (!data.models || data.models.length === 0) {
-      banner('No usage events yet. Add local OpenCode or WorkBuddy history, then refresh.', 'empty');
+      banner('No usage events yet. Add local OpenCode, WorkBuddy, or ZCode history, then refresh.', 'empty');
     } else if (warnings.length) {
       banner(warnings.join(' · '), 'warn');
     } else {
@@ -145,6 +145,7 @@
       'Prices: ' + diag.prices_path + (diag.prices_exists ? ' (found)' : ' (missing)'),
       'Settings: ' + diag.settings_path + (diag.settings_exists ? ' (found)' : ' (missing)'),
       'OpenCode: ' + diag.opencode_path + (diag.opencode_exists ? ' (found)' : ' (missing)'),
+      'ZCode: ' + diag.zcode_path + (diag.zcode_exists ? ' (found)' : ' (missing)'),
       'Stored events: ' + diag.scanned.stored,
       'Warnings: ' + (diag.warnings.length ? diag.warnings.join(' | ') : 'none')
     ];
